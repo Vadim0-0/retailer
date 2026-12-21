@@ -1,0 +1,115 @@
+$heron-sans-weights: (
+  'Light': 300,
+  'Regular': 400,
+  'Medium': 500,
+  'SemiBold': 600,
+  'Bold': 700,
+);
+
+@each $name, $weight in $heron-sans-weights {
+  @font-face {
+    font-family: 'Heron Sans';
+    src:
+      url('/fonts/heron-sans/HeronSans-#{$name}.woff2') format('woff2'),
+      url('/fonts/heron-sans/HeronSans-#{$name}.woff') format('woff');
+    font-weight: $weight;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @if $name == 'Regular' {
+    @font-face {
+      font-family: 'Heron Sans';
+      src:
+        url('/fonts/heron-sans/HeronSans-Italic.woff2') format('woff2'),
+        url('/fonts/heron-sans/HeronSans-Italic.woff') format('woff');
+      font-weight: $weight;
+      font-style: italic;
+      font-display: swap;
+    }
+  } @else {
+    @font-face {
+      font-family: 'Heron Sans';
+      src:
+        url('/fonts/heron-sans/HeronSans-#{$name}Italic.woff2') format('woff2'),
+        url('/fonts/heron-sans/HeronSans-#{$name}Italic.woff') format('woff');
+      font-weight: $weight;
+      font-style: italic;
+      font-display: swap;
+    }
+  }
+}
+
+$playfair-weights: (
+  'Regular': 400,
+  'Bold': 700,
+  'Black': 900,
+);
+
+@each $name, $weight in $playfair-weights {
+  @font-face {
+    font-family: 'Playfair Display';
+    src:
+      url('/fonts/playfair-display/PlayfairDisplay-#{$name}.woff2') format('woff2'),
+      url('/fonts/playfair-display/PlayfairDisplay-#{$name}.woff') format('woff');
+    font-weight: $weight;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @if $name == 'Regular' {
+    @font-face {
+      font-family: 'Playfair Display';
+      src:
+        url('/fonts/playfair-display/PlayfairDisplay-Italic.woff2') format('woff2'),
+        url('/fonts/playfair-display/PlayfairDisplay-Italic.woff') format('woff');
+      font-weight: $weight;
+      font-style: italic;
+      font-display: swap;
+    }
+  } @else {
+    @font-face {
+      font-family: 'Playfair Display';
+      src:
+        url('/fonts/playfair-display/PlayfairDisplay-#{$name}Italic.woff2') format('woff2'),
+        url('/fonts/playfair-display/PlayfairDisplay-#{$name}Italic.woff') format('woff');
+      font-weight: $weight;
+      font-style: italic;
+      font-display: swap;
+    }
+  }
+}
+
+$sf-pro-weights: (
+  'Ultralight': 100,
+  'Thin': 200,
+  'Light': 300,
+  'Regular': 400,
+  'Medium': 500,
+  'Semibold': 600,
+  'Bold': 700,
+  'Heavy': 800,
+  'Black': 900,
+);
+
+@each $name, $weight in $sf-pro-weights {
+  @font-face {
+    font-family: 'SF Pro Display';
+    src:
+      url('/fonts/sf-pro-display/SFProDisplay-#{$name}.woff2') format('woff2'),
+      url('/fonts/sf-pro-display/SFProDisplay-#{$name}.woff') format('woff');
+    font-weight: $weight;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: 'SF Pro Display';
+    src:
+      url('/fonts/sf-pro-display/SFProDisplay-#{$name}Italic.woff2') format('woff2'),
+      url('/fonts/sf-pro-display/SFProDisplay-#{$name}Italic.woff') format('woff');
+    font-weight: $weight;
+    font-style: italic;
+    font-display: swap;
+  }
+}

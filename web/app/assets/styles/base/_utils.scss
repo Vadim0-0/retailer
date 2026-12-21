@@ -1,0 +1,30 @@
+.container {
+  margin: 0 auto;
+  padding: 0 15px;
+  width: 100%;
+  max-width: 1670px;
+}
+
+@media (max-width: 1365px) {
+  .container {
+    
+  }
+}
+
+@media (max-width: 1023px) {
+  .container {
+    
+  }
+}
+
+@media (max-width: 767px) {
+  .container {
+    
+  }
+}
+
+@media (max-width: 575px) {
+  .container {
+    container-type: inline-size;
+  }
+}

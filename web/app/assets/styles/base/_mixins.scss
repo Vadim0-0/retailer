@@ -1,0 +1,38 @@
+@mixin list-item-transition {
+  :deep(.list-item-enter-active) {
+    transition:
+      opacity 0.3s ease,
+      transform 0.3s ease;
+    transition-delay: calc(var(--item-index, 0) * 100ms);
+  }
+  :deep(.list-item-enter-from) {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  :deep(.list-item-leave-active) {
+    transition:
+      opacity 0.3s ease,
+      transform 0.3s ease;
+    transition-delay: calc(var(--item-index, 0) * 100ms);
+  }
+  :deep(.list-item-leave-to) {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+  :deep(.list-item-move) {
+    transition: transform 0.3s ease;
+  }
+}
+
+@mixin group-list-transition {
+  :deep(.copying-panel-enter-active),
+  :deep(.copying-panel-leave-active ){
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+
+  :deep(.copying-panel-enter-from),
+  :deep(.copying-panel-leave-to) {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}

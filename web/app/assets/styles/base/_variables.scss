@@ -1,0 +1,53 @@
+:root {
+  --font-family: "SF Pro Display", sans-serif;
+  --font-family-serif: "Playfair Display", serif;
+  --font-family-display: "Heron Sans", sans-serif;
+}
+
+// Fonts Size
+:root {
+  --fs-h2:    clamp(28px, 23px + 1.32vw, 42px);  // заголовки секций
+  --fs-h3:    clamp(20px, 18.6px + 0.38vw, 24px); // заголовки карточек, колонок футера
+  --fs-lead:  clamp(17px, 15.2px + 0.47vw, 22px); // крупный текст (about)
+  --fs-body:  clamp(16px, 15.3px + 0.19vw, 18px); // основной текст, ссылки
+  --fs-small: clamp(14px, 13.3px + 0.19vw, 16px); // копирайт, подписи, мелкие подписи
+  --fs-ui:    16px;                               // навигация, кнопки
+
+  --lh-tight: 1.15; // заголовки
+  --lh-text:  1.5;  // абзацы
+}
+
+:root {
+  --white: #fff;
+
+  --color-error: #fa0000;
+  --color-error-overlay: rgb(250, 0, 0, 0.2);
+  --color-error-overlay-hover: rgb(250, 0, 0, 0.4);
+  --color-success: #26c975;
+
+  --color-error-bg: #f200004c;
+}
+
+:root {
+
+  --color-background: #f5f4ee;
+  --color-surface: #ffffff;
+
+  --color-primary: #226b50;
+  --color-primary-dark: #174b39;
+
+  --color-accent: #f4bb43;
+
+  --color-text: #202c26;
+  --color-text-secondary: #738079;
+
+  --color-danger: #d84c4c;
+
+  --color-border: #e2e7e2;
+}
+
+:root {
+  --radius-small: 8px;
+  --radius-medium: 16px;
+  --radius-large: 24px;
+}
