@@ -1,0 +1,63 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "retailer-api"
+version = "0.1.0"
+description = "Retailer business simulation game API"
+requires-python = ">=3.14"
+
+dependencies = [
+  # API
+  "fastapi==0.136.3",
+  "uvicorn[standard]==0.48.0",
+
+  # Database
+  "sqlalchemy==2.0.50",
+  "asyncpg==0.31.0",
+  "alembic>=1.13,<2",
+  "greenlet==3.5.3",
+
+  # Validation
+  "pydantic==2.13.4",
+  "pydantic-settings==2.14.1",
+  "python-dotenv>=1.0,<2",
+
+  # HTTP
+  "httpx==0.28.1",
+
+  # Redis and background jobs
+  "redis[hiredis]>=4.2.0,<6",
+  "arq==0.28.0",
+]
+
+[project.optional-dependencies]
+test = [
+  "pytest==9.1.1",
+  "pytest-asyncio==1.4.0",
+]
+
+dev = [
+  "ruff>=0.11",
+  "pyright>=1.1",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["tests"]
+pythonpath = ["."]
+python_files = ["test_*.py"]
+
+[tool.ruff]
+line-length = 100
+indent-width = 2
+
+[tool.ruff.format]
+indent-style = "space"
+quote-style = "double"
