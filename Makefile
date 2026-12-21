@@ -1,0 +1,129 @@
+.PHONY: help up dev down restart logs logs-all ps build \
+        migrate migration seed shell-api shell-db \
+        test test-one lint format config \
+        ollama-list ollama-pull ollama-logs \
+        ollama-pull-logs ollama-ps ollama-shell
+
+
+COMPOSE = docker compose
+
+COMPOSE_DEV = $(COMPOSE) \
+	-f docker-compose.yml \
+	-f docker-compose.dev.yml
+
+
+help: ## Show available commands
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
+	awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
+
+
+# Docker
+
+up: ## Start production stack
+	$(COMPOSE) up -d --build
+
+
+dev: ## Start development stack
+	$(COMPOSE_DEV) up -d --build
+
+
+down: ## Stop containers
+	$(COMPOSE_DEV) down
+
+
+restart: ## Restart API
+	$(COMPOSE_DEV) restart api
+
+
+logs: ## Follow API logs
+	$(COMPOSE_DEV) logs -f api
+
+
+logs-all: ## Follow all logs
+	$(COMPOSE_DEV) logs -f
+
+
+ps: ## Show container status
+	$(COMPOSE_DEV) ps -a
+
+
+build: ## Build containers
+	$(COMPOSE_DEV) build
+
+
+config: ## Validate Docker Compose configuration
+	$(COMPOSE_DEV) config --quiet
+
+
+# Database
+
+migrate: ## Apply migrations
+	$(COMPOSE_DEV) exec api alembic upgrade head
+
+
+migration: ## Create migration
+	@test -n "$(msg)" || (echo "Provide msg"; exit 1)
+	$(COMPOSE_DEV) exec api alembic revision \
+		--autogenerate -m "$(msg)"
+
+
+seed: ## Seed game data
+	$(COMPOSE_DEV) exec api python -m app.scripts.seed
+
+
+# Shell
+
+shell-api: ## Open API shell
+	$(COMPOSE_DEV) exec api sh
+
+
+shell-db: ## Open PostgreSQL shell
+	$(COMPOSE_DEV) exec db sh -c \
+		'psql -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"'
+
+
+# Tests
+
+test: ## Run tests
+	$(COMPOSE_DEV) exec api pytest -v
+
+
+test-one: ## Run selected test
+	@test -n "$(path)" || (echo "Provide path"; exit 1)
+	$(COMPOSE_DEV) exec api pytest -v $(path)
+
+
+# Code quality
+
+lint: ## Check Python code
+	$(COMPOSE_DEV) exec api ruff check app tests
+
+
+format: ## Format Python code
+	$(COMPOSE_DEV) exec api ruff format app tests
+
+
+# Ollama
+
+ollama-list: ## List installed AI models
+	$(COMPOSE_DEV) exec ollama ollama list
+
+
+ollama-pull: ## Download AI model from .env
+	$(COMPOSE_DEV) run --rm ollama-pull
+
+
+ollama-logs: ## Follow Ollama logs
+	$(COMPOSE_DEV) logs -f ollama
+
+
+ollama-pull-logs: ## Follow AI model download logs
+	$(COMPOSE_DEV) logs -f ollama-pull
+
+
+ollama-ps: ## Show loaded AI models
+	$(COMPOSE_DEV) exec ollama ollama ps
+
+
+ollama-shell: ## Open Ollama shell
+	$(COMPOSE_DEV) exec ollama sh

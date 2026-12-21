@@ -1,0 +1,188 @@
+name: retailer
+
+x-backend-build: &backend-build
+  context: ./api
+  target: production
+
+x-backend-environment: &backend-environment
+  POSTGRES_DB: ${POSTGRES_DB}
+  POSTGRES_USER: ${POSTGRES_USER}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+  POSTGRES_HOST: db
+  POSTGRES_PORT: 5432
+  POSTGRES_TEST_DB: ${POSTGRES_TEST_DB:-retailer_test}
+
+  REDIS_HOST: redis
+  REDIS_PORT: 6379
+  REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD}
+  REDIS_DB: ${REDIS_DB:-0}
+
+  OLLAMA_ENABLED: ${OLLAMA_ENABLED:-false}
+  OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+  OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:1.7b}
+  OLLAMA_TIMEOUT: ${OLLAMA_TIMEOUT:-30}
+
+  GAME_STARTING_BALANCE: ${GAME_STARTING_BALANCE:-1500000}
+  GAME_INITIAL_REPUTATION: ${GAME_INITIAL_REPUTATION:-50}
+  GAME_INITIAL_CAPACITY: ${GAME_INITIAL_CAPACITY:-150}
+  GAME_MIN_CUSTOMERS: ${GAME_MIN_CUSTOMERS:-15}
+  GAME_MAX_CUSTOMERS: ${GAME_MAX_CUSTOMERS:-25}
+
+  AI_EVENT_INTERVAL_DAYS: ${AI_EVENT_INTERVAL_DAYS:-3}
+  AI_EVENT_MAX_DURATION: ${AI_EVENT_MAX_DURATION:-3}
+
+
+services:
+
+  db:
+    image: postgres:16-alpine
+    container_name: retailer_db
+
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+
+  redis:
+    image: redis:8-alpine
+    container_name: retailer_redis
+
+    restart: unless-stopped
+
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --requirepass
+      - ${REDIS_PASSWORD}
+
+    volumes:
+      - redis_data:/data
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli ping
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: retailer_ollama
+
+    restart: unless-stopped
+
+    volumes:
+      - ollama_data:/root/.ollama
+
+    healthcheck:
+      test:
+        - CMD
+        - ollama
+        - list
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  ollama-pull:
+    image: ollama/ollama:latest
+    container_name: retailer_ollama-pull
+
+    restart: "no"
+
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+
+    depends_on:
+      ollama:
+        condition: service_healthy
+
+    command:
+      - pull
+      - ${OLLAMA_MODEL:-qwen3:1.7b}
+
+  api:
+    build: *backend-build
+    container_name: retailer_api
+
+    restart: unless-stopped
+
+    environment:
+      <<: *backend-environment
+
+      RUN_MIGRATIONS: "true"
+      SEED_GAME_DATA: "false"
+
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+
+  web:
+    build:
+      context: ./web
+      target: production
+
+      args:
+        NUXT_API_PROXY: http://api:8000
+
+    container_name: retailer_web
+    restart: unless-stopped
+
+    depends_on:
+      api:
+        condition: service_healthy
+
+
+  nginx:
+    image: nginx:alpine
+    container_name: retailer_nginx
+
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:${NGINX_PORT:-8080}:80"
+
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+
+    depends_on:
+      - api
+      - web
+
+
+volumes:
+  postgres_data:
+  redis_data:
+  ollama_data:
