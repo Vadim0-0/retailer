@@ -19,8 +19,6 @@ services:
 
     environment:
       APP_ENV: development
-      APP_DEBUG: "true"
-      SEED_GAME_DATA: "false"
 
     ports:
       - "127.0.0.1:${API_PORT:-8100}:8000"

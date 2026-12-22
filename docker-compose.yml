@@ -129,7 +129,7 @@ services:
       <<: *backend-environment
 
       RUN_MIGRATIONS: "true"
-      SEED_GAME_DATA: "false"
+      SEED_GAME_DATA: "true"
 
     depends_on:
       db:
