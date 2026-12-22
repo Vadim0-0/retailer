@@ -1,0 +1,57 @@
+name: retailer-test
+
+
+x-test-postgres: &test-postgres
+  POSTGRES_DB: retailer_test
+  POSTGRES_USER: retailer_test
+  POSTGRES_PASSWORD: local_test_only
+
+
+services:
+
+  db-test:
+    image: postgres:16-alpine
+
+    environment: *test-postgres
+
+    tmpfs:
+      - /var/lib/postgresql/data
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+
+  tests:
+    build:
+      context: ./api
+      target: development
+
+    environment:
+      <<: *test-postgres
+
+      APP_ENV: testing
+
+      POSTGRES_HOST: db-test
+      POSTGRES_PORT: "5432"
+      POSTGRES_TEST_DB: retailer_test
+
+      REDIS_PASSWORD: local_test_only
+
+      OLLAMA_ENABLED: "false"
+
+      RUN_MIGRATIONS: "true"
+      SEED_GAME_DATA: "false"
+
+    depends_on:
+      db-test:
+        condition: service_healthy
+
+    command:
+      - pytest
+      - -v
+      - ${TEST_PATH:-tests}

@@ -1,6 +1,6 @@
 .PHONY: help up dev down restart logs logs-all ps build \
         migrate migration seed shell-api shell-db \
-        test test-one lint format config \
+				test test-one test-config test-down lint format config \
         ollama-list ollama-pull ollama-logs \
         ollama-pull-logs ollama-ps ollama-shell
 
@@ -10,6 +10,11 @@ COMPOSE = docker compose
 COMPOSE_DEV = $(COMPOSE) \
 	-f docker-compose.yml \
 	-f docker-compose.dev.yml
+
+
+COMPOSE_TEST = $(COMPOSE) \
+	-p retailer-test \
+	-f docker-compose.test.yml
 
 
 help: ## Show available commands
@@ -84,14 +89,26 @@ shell-db: ## Open PostgreSQL shell
 
 # Tests
 
-test: ## Run tests
-	$(COMPOSE_DEV) exec api pytest -v
+test: ## Run integration tests in isolated PostgreSQL
+	@set -e; \
+	trap '$(COMPOSE_TEST) down' EXIT; \
+	$(COMPOSE_TEST) run --rm --build tests
 
 
-test-one: ## Run selected test
+test-one: ## Run selected integration test
 	@test -n "$(path)" || (echo "Provide path"; exit 1)
-	$(COMPOSE_DEV) exec api pytest -v $(path)
+	@set -e; \
+	trap '$(COMPOSE_TEST) down' EXIT; \
+	$(COMPOSE_TEST) run --rm --build tests \
+		python -m pytest -v "$(path)"
 
+
+test-config: ## Validate test Docker Compose configuration
+	$(COMPOSE_TEST) config --quiet
+
+
+test-down: ## Stop test environment
+	$(COMPOSE_TEST) down
 
 # Code quality
 
