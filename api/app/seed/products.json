@@ -1,0 +1,272 @@
+[
+  {
+    "sku": "DRK-001",
+    "name": "Вода питьевая 0.5 л",
+    "category": "drinks",
+    "base_purchase_price": 2000,
+    "base_sale_price": 4000,
+    "base_demand": 1.8,
+    "required_stage": "kiosk"
+  },
+  {
+    "sku": "DRK-002",
+    "name": "Газированная вода 1 л",
+    "category": "drinks",
+    "base_purchase_price": 5500,
+    "base_sale_price": 9000,
+    "base_demand": 1.3,
+    "required_stage": "kiosk"
+  },
+  {
+    "sku": "DRK-003",
+    "name": "Яблочный сок 1 л",
+    "category": "drinks",
+    "base_purchase_price": 7500,
+    "base_sale_price": 11500,
+    "base_demand": 1.1,
+    "required_stage": "kiosk"
+  },
+  {
+    "sku": "DRK-004",
+    "name": "Холодный чай 0.5 л",
+    "category": "drinks",
+    "base_purchase_price": 4500,
+    "base_sale_price": 7500,
+    "base_demand": 0.9,
+    "required_stage": "kiosk"
+  },
+  {
+    "sku": "DRK-005",
+    "name": "Энергетический напиток 0.45 л",
+    "category": "drinks",
+    "base_purchase_price": 8000,
+    "base_sale_price": 14000,
+    "base_demand": 0.7,
+    "required_stage": "kiosk"
+  },
+  {
+    "sku": "SNK-001",
+    "name": "Чипсы картофельные 100 г",
+    "category": "snacks",
+    "base_purchase_price": 6000,
+    "base_sale_price": 10000,
+    "base_demand": 1.2,
+    "required_stage": "kiosk"
+  },
+  {
+    "sku": "SNK-002",
+    "name": "Сухарики 80 г",
+    "category": "snacks",
+    "base_purchase_price": 2500,
+    "base_sale_price": 4500,
+    "base_demand": 0.9,
+    "required_stage": "kiosk"
+  },
+  {
+    "sku": "SNK-003",
+    "name": "Арахис солёный 100 г",
+    "category": "snacks",
+    "base_purchase_price": 5000,
+    "base_sale_price": 8500,
+    "base_demand": 0.6,
+    "required_stage": "kiosk"
+  },
+  {
+    "sku": "SWT-001",
+    "name": "Молочный шоколад 90 г",
+    "category": "sweets",
+    "base_purchase_price": 7000,
+    "base_sale_price": 11000,
+    "base_demand": 1.0,
+    "required_stage": "kiosk"
+  },
+  {
+    "sku": "SWT-002",
+    "name": "Шоколадный батончик 50 г",
+    "category": "sweets",
+    "base_purchase_price": 3500,
+    "base_sale_price": 6000,
+    "base_demand": 1.3,
+    "required_stage": "kiosk"
+  },
+  {
+    "sku": "BAK-001",
+    "name": "Хлеб пшеничный 500 г",
+    "category": "bakery",
+    "base_purchase_price": 3000,
+    "base_sale_price": 4500,
+    "base_demand": 1.9,
+    "required_stage": "kiosk"
+  },
+  {
+    "sku": "DRY-001",
+    "name": "Молоко 2.5% 1 л",
+    "category": "dairy",
+    "base_purchase_price": 6500,
+    "base_sale_price": 9000,
+    "base_demand": 1.7,
+    "required_stage": "kiosk"
+  },
+  {
+    "sku": "BAK-002",
+    "name": "Хлеб ржаной 400 г",
+    "category": "bakery",
+    "base_purchase_price": 3500,
+    "base_sale_price": 5500,
+    "base_demand": 1.2,
+    "required_stage": "store"
+  },
+  {
+    "sku": "BAK-003",
+    "name": "Круассан 80 г",
+    "category": "bakery",
+    "base_purchase_price": 4000,
+    "base_sale_price": 7500,
+    "base_demand": 0.8,
+    "required_stage": "store"
+  },
+  {
+    "sku": "DRY-002",
+    "name": "Кефир 1% 1 л",
+    "category": "dairy",
+    "base_purchase_price": 7000,
+    "base_sale_price": 10000,
+    "base_demand": 0.9,
+    "required_stage": "store"
+  },
+  {
+    "sku": "DRY-003",
+    "name": "Сыр российский 200 г",
+    "category": "dairy",
+    "base_purchase_price": 16000,
+    "base_sale_price": 23000,
+    "base_demand": 0.8,
+    "required_stage": "store"
+  },
+  {
+    "sku": "DRY-004",
+    "name": "Масло сливочное 180 г",
+    "category": "dairy",
+    "base_purchase_price": 14500,
+    "base_sale_price": 20000,
+    "base_demand": 0.9,
+    "required_stage": "store"
+  },
+  {
+    "sku": "GRC-001",
+    "name": "Макароны 450 г",
+    "category": "grocery",
+    "base_purchase_price": 5500,
+    "base_sale_price": 8500,
+    "base_demand": 1.3,
+    "required_stage": "store"
+  },
+  {
+    "sku": "GRC-002",
+    "name": "Рис 800 г",
+    "category": "grocery",
+    "base_purchase_price": 8500,
+    "base_sale_price": 12500,
+    "base_demand": 1.0,
+    "required_stage": "store"
+  },
+  {
+    "sku": "GRC-003",
+    "name": "Гречка 800 г",
+    "category": "grocery",
+    "base_purchase_price": 6500,
+    "base_sale_price": 9500,
+    "base_demand": 1.1,
+    "required_stage": "store"
+  },
+  {
+    "sku": "GRC-004",
+    "name": "Сахар 1 кг",
+    "category": "grocery",
+    "base_purchase_price": 6000,
+    "base_sale_price": 8500,
+    "base_demand": 1.2,
+    "required_stage": "store"
+  },
+  {
+    "sku": "GRC-005",
+    "name": "Кофе растворимый 95 г",
+    "category": "grocery",
+    "base_purchase_price": 28000,
+    "base_sale_price": 42000,
+    "base_demand": 0.6,
+    "required_stage": "store"
+  },
+  {
+    "sku": "VEG-001",
+    "name": "Картофель 1 кг",
+    "category": "vegetables",
+    "base_purchase_price": 3500,
+    "base_sale_price": 6000,
+    "base_demand": 1.5,
+    "required_stage": "store"
+  },
+  {
+    "sku": "VEG-002",
+    "name": "Помидоры 1 кг",
+    "category": "vegetables",
+    "base_purchase_price": 12000,
+    "base_sale_price": 18500,
+    "base_demand": 1.0,
+    "required_stage": "store"
+  },
+  {
+    "sku": "FRT-001",
+    "name": "Яблоки 1 кг",
+    "category": "fruits",
+    "base_purchase_price": 9000,
+    "base_sale_price": 14000,
+    "base_demand": 1.3,
+    "required_stage": "store"
+  },
+  {
+    "sku": "FRT-002",
+    "name": "Бананы 1 кг",
+    "category": "fruits",
+    "base_purchase_price": 9500,
+    "base_sale_price": 15000,
+    "base_demand": 1.1,
+    "required_stage": "store"
+  },
+  {
+    "sku": "MET-001",
+    "name": "Куриное филе 500 г",
+    "category": "meat",
+    "base_purchase_price": 18000,
+    "base_sale_price": 25000,
+    "base_demand": 1.2,
+    "required_stage": "store"
+  },
+  {
+    "sku": "MET-002",
+    "name": "Колбаса варёная 400 г",
+    "category": "meat",
+    "base_purchase_price": 20000,
+    "base_sale_price": 29000,
+    "base_demand": 0.8,
+    "required_stage": "store"
+  },
+  {
+    "sku": "HSE-001",
+    "name": "Мыло туалетное 100 г",
+    "category": "household",
+    "base_purchase_price": 3500,
+    "base_sale_price": 6500,
+    "base_demand": 0.5,
+    "required_stage": "store"
+  },
+  {
+    "sku": "HSE-002",
+    "name": "Средство для мытья посуды 500 мл",
+    "category": "household",
+    "base_purchase_price": 9500,
+    "base_sale_price": 15500,
+    "base_demand": 0.4,
+    "required_stage": "store"
+  }
+]
