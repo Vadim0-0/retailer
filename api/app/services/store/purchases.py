@@ -6,37 +6,19 @@ from ...models import Inventory, Operation, OperationItem, Store
 from ...schemas.purchase import PurchaseCreate, PurchaseOut
 from ..game import get_active_game
 from .exceptions import (
-  OperationRequestConflictError,
   ProductUnavailableError,
 )
 from .helpers import (
+  build_operation_item,
   get_inventory_for_update,
   get_operation_by_request_id,
   get_store_model,
   get_used_capacity,
   validate_balance,
   validate_capacity,
+  validate_product_operation_request,
   validate_store_active,
 )
-
-
-def validate_purchase_request(
-  operation: Operation,
-  data: PurchaseCreate,
-  source: OperationSource,
-) -> None:
-  existing_items = {item.product_id: item.quantity for item in operation.items}
-
-  requested_items = {item.product_id: item.quantity for item in data.items}
-
-  if (
-    operation.type != OperationType.PURCHASE
-    or operation.source != source
-    or existing_items != requested_items
-  ):
-    raise OperationRequestConflictError(
-      data.request_id,
-    )
 
 
 def validate_purchase_products(
@@ -93,10 +75,11 @@ async def purchase_products(
   )
 
   if existing_operation is not None:
-    validate_purchase_request(
-      existing_operation,
-      data,
-      source,
+    validate_product_operation_request(
+      operation=existing_operation,
+      data=data,
+      operation_type=OperationType.PURCHASE,
+      source=source,
     )
 
     return PurchaseOut.model_validate(
@@ -148,20 +131,15 @@ async def purchase_products(
   for item in data.items:
     position = inventory[item.product_id]
 
-    quantity_before = position.quantity
-    quantity_after = quantity_before + item.quantity
-
-    operation_items.append(
-      OperationItem(
-        product_id=position.product_id,
-        quantity=item.quantity,
-        unit_price=position.purchase_price,
-        quantity_before=quantity_before,
-        quantity_after=quantity_after,
-      )
+    operation_item = build_operation_item(
+      inventory=position,
+      quantity=item.quantity,
+      operation_type=OperationType.PURCHASE,
     )
 
-    position.quantity = quantity_after
+    operation_items.append(operation_item)
+
+    position.quantity = operation_item.quantity_after
 
   operation = Operation(
     store_id=store.id,

@@ -4,10 +4,13 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload, selectinload
 
-from ...models import Inventory, Operation, Store
+from ...enums import OperationSource, OperationType
+from ...models import Inventory, Operation, OperationItem, Store
+from ...schemas.operation import ProductOperationCreate
 from .exceptions import (
   InsufficientBalanceError,
   InsufficientCapacityError,
+  OperationRequestConflictError,
   StoreInactiveError,
   StoreNotFoundError,
 )
@@ -142,3 +145,52 @@ def validate_capacity(
       available=available,
       required=required,
     )
+
+
+def validate_product_operation_request(
+  operation: Operation,
+  data: ProductOperationCreate,
+  operation_type: OperationType,
+  source: OperationSource,
+) -> None:
+  existing_items = {item.product_id: item.quantity for item in operation.items}
+
+  requested_items = {item.product_id: item.quantity for item in data.items}
+
+  if (
+    operation.request_id != data.request_id
+    or operation.type != operation_type
+    or operation.source != source
+    or existing_items != requested_items
+  ):
+    raise OperationRequestConflictError(
+      data.request_id,
+    )
+
+
+def build_operation_item(
+  inventory: Inventory,
+  quantity: int,
+  operation_type: OperationType,
+) -> OperationItem:
+  quantity_before = inventory.quantity
+
+  match operation_type:
+    case OperationType.PURCHASE:
+      unit_price = inventory.purchase_price
+      quantity_after = quantity_before + quantity
+
+    case OperationType.SALE:
+      unit_price = inventory.sale_price
+      quantity_after = quantity_before - quantity
+
+    case _:
+      raise ValueError(f"Unsupported product operation: {operation_type}")
+
+  return OperationItem(
+    product_id=inventory.product_id,
+    quantity=quantity,
+    unit_price=unit_price,
+    quantity_before=quantity_before,
+    quantity_after=quantity_after,
+  )
