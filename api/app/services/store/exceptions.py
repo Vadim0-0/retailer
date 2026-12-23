@@ -1,6 +1,5 @@
 from uuid import UUID
 
-
 class StoreError(Exception):
   """Base store service exception."""
 
@@ -101,3 +100,31 @@ class FuturePeriodError(StoreError):
     super().__init__(
       f"Нельзя получить отчёт за будущий период. Текущий игровой день: {current_day}"
     )
+
+
+class SalePriceConflictError(StoreError):
+  def __init__(
+    self,
+    product_id: int,
+    expected: int,
+    current: int,
+  ) -> None:
+    self.product_id = product_id
+    self.expected = expected
+    self.current = current
+
+    super().__init__("Цена товара уже изменилась. Обнови данные склада.")
+
+
+class SalePriceLimitError(StoreError):
+  def __init__(
+    self,
+    product_id: int,
+    requested: int,
+    maximum: int,
+  ) -> None:
+    self.product_id = product_id
+    self.requested = requested
+    self.maximum = maximum
+
+    super().__init__("Цена продажи превышает допустимый максимум.")

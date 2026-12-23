@@ -5,6 +5,8 @@ from .exceptions import (
   InsufficientStockError,
   OperationRequestConflictError,
   ProductUnavailableError,
+  SalePriceConflictError,
+  SalePriceLimitError,
   StoreError,
   StoreInactiveError,
   StoreNotFoundError,
@@ -12,6 +14,7 @@ from .exceptions import (
 )
 from .finance import get_financial_report
 from .operations import get_operations
+from .pricing import update_prices
 from .purchases import purchase_products
 from .reconciliation import reconcile_store
 from .sales import sell_products
@@ -25,6 +28,8 @@ __all__ = [
   "InsufficientStockError",
   "OperationRequestConflictError",
   "ProductUnavailableError",
+  "SalePriceConflictError",
+  "SalePriceLimitError",
   "StoreError",
   "StoreInactiveError",
   "StoreNotFoundError",
@@ -37,5 +42,6 @@ __all__ = [
   "purchase_products",
   "reconcile_store",
   "sell_products",
+  "update_prices",
   "withdraw_money",
 ]
