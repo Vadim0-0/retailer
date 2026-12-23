@@ -30,6 +30,12 @@ class GameSettings(BaseConfig):
     ge=0,
   )
 
+  game_minimum_withdrawal_reserve: int = Field(
+    default=100_000,
+    ge=0,
+    description="Минимальный остаток при выводе денег в копейках",
+  )
+
   @model_validator(mode="after")
   def validate_customer_range(self):
     if self.game_min_customers > self.game_max_customers:

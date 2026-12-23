@@ -72,3 +72,21 @@ class InsufficientStockError(StoreError):
     self.missing = required - available
 
     super().__init__(f"Недостаточно товара с ID {product_id} на складе")
+
+
+class WithdrawalLimitExceededError(StoreError):
+  def __init__(
+    self,
+    available: int,
+    required: int,
+    minimum_balance: int,
+  ):
+    self.available = available
+    self.required = required
+    self.minimum_balance = minimum_balance
+    self.missing = required - available
+
+    super().__init__(
+      "Сумма вывода превышает доступный лимит. "
+      "Необходимо оставить резерв на балансе магазина"
+    )
