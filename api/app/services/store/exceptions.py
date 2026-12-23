@@ -87,6 +87,17 @@ class WithdrawalLimitExceededError(StoreError):
     self.missing = required - available
 
     super().__init__(
-      "Сумма вывода превышает доступный лимит. "
-      "Необходимо оставить резерв на балансе магазина"
+      "Сумма вывода превышает доступный лимит. Необходимо оставить резерв на балансе магазина"
+    )
+
+
+class FuturePeriodError(StoreError):
+  def __init__(
+    self,
+    current_day: int,
+  ):
+    self.current_day = current_day
+
+    super().__init__(
+      f"Нельзя получить отчёт за будущий период. Текущий игровой день: {current_day}"
     )
