@@ -1,5 +1,5 @@
-from typing import Self
 from functools import cached_property
+from typing import Self
 
 from pydantic import (
   BaseModel,
@@ -42,6 +42,13 @@ class OperationFilters(BaseModel):
     description="Идентификатор товара",
   )
 
+  operation_id: int | None = Field(
+    default=None,
+    gt=0,
+    le=2**63 - 1,
+    description="Идентификатор операции",
+  )
+
   day_from: int | None = Field(
     default=None,
     gt=0,
@@ -69,7 +76,6 @@ class OperationFilters(BaseModel):
     description="Курсор для загрузки следующих операций",
   )
 
-
   @cached_property
   def cursor_values(self) -> tuple[int, int] | None:
     if self.cursor is None:
@@ -81,22 +87,14 @@ class OperationFilters(BaseModel):
 
   @model_validator(mode="after")
   def validate_filters(self) -> Self:
-    if (
-      self.day_from is not None
-      and self.day_to is not None
-      and self.day_from > self.day_to
-    ):
-      raise ValueError(
-        "Начальный игровой день не может быть больше конечного"
-      )
+    if self.day_from is not None and self.day_to is not None and self.day_from > self.day_to:
+      raise ValueError("Начальный игровой день не может быть больше конечного")
 
     if self.cursor_values is not None:
       day, operation_id = self.cursor_values
 
       if day >= 2**31 or operation_id >= 2**63:
-        raise ValueError(
-          "Некорректный курсор"
-        )
+        raise ValueError("Некорректный курсор")
 
     return self
 

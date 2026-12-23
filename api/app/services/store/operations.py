@@ -27,6 +27,11 @@ async def get_operations(
     Operation.store_id == store_id,
   )
 
+  if filters.operation_id is not None:
+    statement = statement.where(
+      Operation.id == filters.operation_id,
+    )
+
   if filters.type is not None:
     statement = statement.where(
       Operation.type == filters.type,
@@ -83,12 +88,12 @@ async def get_operations(
       tuple_(
         Operation.game_day,
         Operation.id,
-      ) < filters.cursor_values
+      )
+      < filters.cursor_values
     )
 
   statement = (
-    statement
-    .options(
+    statement.options(
       selectinload(
         Operation.items,
       ).joinedload(
@@ -106,7 +111,7 @@ async def get_operations(
 
   rows = result.all()
 
-  visible = rows[:filters.limit]
+  visible = rows[: filters.limit]
 
   next_cursor = None
 
@@ -116,9 +121,6 @@ async def get_operations(
     next_cursor = f"{last.game_day}:{last.id}"
 
   return OperationHistoryOut(
-    operations=[
-      HistoryOperationOut.model_validate(operation)
-      for operation in visible
-    ],
+    operations=[HistoryOperationOut.model_validate(operation) for operation in visible],
     next_cursor=next_cursor,
   )
