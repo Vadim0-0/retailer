@@ -6,6 +6,7 @@ from ..dependencies import DB, GameId, StoreId
 from ..enums import ProductCategory
 from ..schemas.inventory import InventoryOut
 from ..schemas.purchase import PurchaseCreate, PurchaseOut
+from ..schemas.sale import SaleCreate, SaleOut
 from ..schemas.store import StoreOut
 from ..services import store as store_service
 
@@ -125,6 +126,36 @@ async def purchase_products(
 ) -> PurchaseOut:
   async with db.begin():
     return await store_service.purchase_products(
+      db,
+      game_id,
+      store_id,
+      data,
+    )
+
+
+@router.post(
+  "/{store_id}/sale",
+  response_model=SaleOut,
+  status_code=status.HTTP_200_OK,
+  summary="Sell products",
+  description="Продажа товаров и списание остатков со склада магазина.",
+  responses={
+    404: {
+      "description": "Игра или магазин не найдены",
+    },
+    409: {
+      "description": ("Недостаточно товара на складе, товар недоступен либо операция запрещена"),
+    },
+  },
+)
+async def sell_products(
+  game_id: GameId,
+  store_id: StoreId,
+  data: SaleCreate,
+  db: DB,
+) -> SaleOut:
+  async with db.begin():
+    return await store_service.sell_products(
       db,
       game_id,
       store_id,

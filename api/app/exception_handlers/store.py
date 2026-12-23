@@ -4,6 +4,7 @@ from fastapi.responses import JSONResponse
 from ..services.store import (
   InsufficientBalanceError,
   InsufficientCapacityError,
+  InsufficientStockError,
   OperationRequestConflictError,
   ProductUnavailableError,
   StoreInactiveError,
@@ -100,5 +101,22 @@ def register_store_exception_handlers(
         "code": "OPERATION_REQUEST_CONFLICT",
         "detail": str(exc),
         "request_id": str(exc.request_id),
+      },
+    )
+
+  @app.exception_handler(InsufficientStockError)
+  async def insufficient_stock_handler(
+    request: Request,
+    exc: InsufficientStockError,
+  ) -> JSONResponse:
+    return JSONResponse(
+      status_code=status.HTTP_409_CONFLICT,
+      content={
+        "code": "INSUFFICIENT_STOCK",
+        "detail": str(exc),
+        "product_id": exc.product_id,
+        "available": exc.available,
+        "required": exc.required,
+        "missing": exc.missing,
       },
     )
