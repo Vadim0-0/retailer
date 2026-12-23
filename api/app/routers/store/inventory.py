@@ -1,10 +1,11 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, status
 
 from ...dependencies import DB, GameId, StoreId
 from ...enums import ProductCategory
 from ...schemas.inventory import InventoryOut
+from ...schemas.pricing import PricesOut, PricesUpdate
 from ...services import store as store_service
 
 router = APIRouter()
@@ -70,3 +71,42 @@ async def get_inventory(
     limit=limit,
     offset=offset,
   )
+
+
+@router.patch(
+  "/{store_id}/inventory/prices",
+  response_model=PricesOut,
+  status_code=status.HTTP_200_OK,
+  summary="Update product prices",
+  description=(
+    "Изменение цен продажи одного или нескольких товаров. "
+    "Все цены передаются в копейках. "
+    "Передача null вместо цены возвращает базовую цену товара. "
+    "Изменения применяются одновременно ко всем позициям. "
+    "Ранее проведённые операции сохраняют исходные цены."
+  ),
+  responses={
+    404: {
+      "description": "Игра или магазин не найдены",
+    },
+    409: {
+      "description": "Товар недоступен или цена уже изменилась",
+    },
+    422: {
+      "description": "Некорректные данные или превышена максимальная цена",
+    },
+  },
+)
+async def update_prices(
+  game_id: GameId,
+  store_id: StoreId,
+  data: PricesUpdate,
+  db: DB,
+) -> PricesOut:
+  async with db.begin():
+    return await store_service.update_prices(
+      db,
+      game_id,
+      store_id,
+      data,
+    )

@@ -8,6 +8,8 @@ from ..services.store import (
   InsufficientStockError,
   OperationRequestConflictError,
   ProductUnavailableError,
+  SalePriceConflictError,
+  SalePriceLimitError,
   StoreInactiveError,
   StoreNotFoundError,
   WithdrawalLimitExceededError,
@@ -151,5 +153,37 @@ def register_store_exception_handlers(
         "code": "FUTURE_PERIOD",
         "detail": str(exc),
         "current_day": exc.current_day,
+      },
+    )
+
+  @app.exception_handler(SalePriceConflictError)
+  async def price_conflict_handler(
+    request: Request,
+    exc: SalePriceConflictError,
+  ) -> JSONResponse:
+    return JSONResponse(
+      status_code=status.HTTP_409_CONFLICT,
+      content={
+        "code": "SALE_PRICE_CONFLICT",
+        "detail": str(exc),
+        "product_id": exc.product_id,
+        "expected_sale_price": exc.expected,
+        "current_sale_price": exc.current,
+      },
+    )
+
+  @app.exception_handler(SalePriceLimitError)
+  async def price_limit_handler(
+    request: Request,
+    exc: SalePriceLimitError,
+  ) -> JSONResponse:
+    return JSONResponse(
+      status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+      content={
+        "code": "SALE_PRICE_LIMIT_EXCEEDED",
+        "detail": str(exc),
+        "product_id": exc.product_id,
+        "sale_price": exc.requested,
+        "max_sale_price": exc.maximum,
       },
     )
