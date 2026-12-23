@@ -17,8 +17,7 @@ router = APIRouter()
   response_model=OperationHistoryOut,
   summary="Get store operations",
   description=(
-    "Получение истории операций магазина "
-    "с поиском, фильтрацией и курсорной пагинацией."
+    "Получение истории операций магазина с поиском, фильтрацией и курсорной пагинацией."
   ),
   responses={
     404: {

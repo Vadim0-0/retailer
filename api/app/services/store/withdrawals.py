@@ -1,6 +1,7 @@
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ...config import settings
 from ...enums import OperationSource, OperationType
 from ...models import Operation, Store
 from ...schemas.withdrawal import (
@@ -8,7 +9,6 @@ from ...schemas.withdrawal import (
   WithdrawalInfoOut,
   WithdrawalOut,
 )
-from ...config import settings
 from ..game import get_active_game
 from .exceptions import (
   OperationRequestConflictError,

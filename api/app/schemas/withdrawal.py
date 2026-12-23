@@ -14,6 +14,7 @@ class WithdrawalCreate(OperationCreate):
     description="Сумма вывода в копейках",
   )
 
+
 class WithdrawalOut(
   OperationOut[Literal[OperationType.WITHDRAWAL]],
 ):
