@@ -1,6 +1,7 @@
 from .exceptions import (
   InsufficientBalanceError,
   InsufficientCapacityError,
+  InsufficientStockError,
   OperationRequestConflictError,
   ProductUnavailableError,
   StoreError,
@@ -8,11 +9,13 @@ from .exceptions import (
   StoreNotFoundError,
 )
 from .purchases import purchase_products
+from .sales import sell_products
 from .services import get_inventory, get_store
 
 __all__ = [
   "InsufficientBalanceError",
   "InsufficientCapacityError",
+  "InsufficientStockError",
   "OperationRequestConflictError",
   "ProductUnavailableError",
   "StoreError",
@@ -21,4 +24,5 @@ __all__ = [
   "get_inventory",
   "get_store",
   "purchase_products",
+  "sell_products",
 ]

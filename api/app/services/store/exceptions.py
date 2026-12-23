@@ -57,3 +57,18 @@ class OperationRequestConflictError(StoreError):
     self.request_id = request_id
 
     super().__init__("Идентификатор запроса уже использован для другой операции")
+
+
+class InsufficientStockError(StoreError):
+  def __init__(
+    self,
+    product_id: int,
+    available: int,
+    required: int,
+  ):
+    self.product_id = product_id
+    self.available = available
+    self.required = required
+    self.missing = required - available
+
+    super().__init__(f"Недостаточно товара с ID {product_id} на складе")
