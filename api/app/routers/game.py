@@ -6,7 +6,6 @@ from ..dependencies import DB, GameId
 from ..schemas.game import GameCreate, GameOut, GameShortOut
 from ..services import game as game_service
 
-
 router = APIRouter(
   prefix="/game",
   tags=["Game"],

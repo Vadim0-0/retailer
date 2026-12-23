@@ -44,7 +44,7 @@ async def health_check():
 
     await redis.ping()
 
-  except (SQLAlchemyError, RedisError, OSError):
+  except SQLAlchemyError, RedisError, OSError:
     raise HTTPException(
       status_code=503,
       detail="Database or Redis is unavailable",

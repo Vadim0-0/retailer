@@ -1,6 +1,5 @@
 import asyncio
 import logging
-
 from collections import Counter
 from pathlib import Path
 
@@ -10,7 +9,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..database import AsyncSessionLocal, engine
 from ..models import Product
 from ..schemas.seed import SeedProduct, seed_product_adapter
-
 
 logger = logging.getLogger(__name__)
 
@@ -29,21 +27,12 @@ def load_products() -> list[SeedProduct]:
     content,
   )
 
-  sku_counts = Counter(
-    product.sku
-    for product in products
-  )
+  sku_counts = Counter(product.sku for product in products)
 
-  duplicates = [
-    sku
-    for sku, count in sku_counts.items()
-    if count > 1
-  ]
+  duplicates = [sku for sku, count in sku_counts.items() if count > 1]
 
   if duplicates:
-    raise ValueError(
-      f"Duplicate product SKUs: {', '.join(duplicates)}"
-    )
+    raise ValueError(f"Duplicate product SKUs: {', '.join(duplicates)}")
 
   return products
 
@@ -53,10 +42,7 @@ async def seed_products(
   products: list[SeedProduct],
 ) -> list[str]:
 
-  values = [
-    product.model_dump()
-    for product in products
-  ]
+  values = [product.model_dump() for product in products]
 
   statement = (
     insert(Product)
@@ -83,12 +69,11 @@ async def main() -> None:
       len(products),
     )
 
-    async with AsyncSessionLocal() as db:
-      async with db.begin():
-        created_skus = await seed_products(
-          db,
-          products,
-        )
+    async with AsyncSessionLocal() as db, db.begin():
+      created_skus = await seed_products(
+        db,
+        products,
+      )
 
     created_count = len(created_skus)
     skipped_count = len(products) - created_count
