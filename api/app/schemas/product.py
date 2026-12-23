@@ -20,6 +20,10 @@ class ProductShortOut(BaseModel):
 
   image_url: str | None
 
+  is_active: bool
+
+  required_stage: StoreStage
+
 
 class ProductOut(ProductShortOut):
   base_purchase_price: int
@@ -27,10 +31,6 @@ class ProductOut(ProductShortOut):
   base_sale_price: int
 
   base_demand: Decimal
-
-  required_stage: StoreStage
-
-  is_active: bool
 
   @computed_field
   @property

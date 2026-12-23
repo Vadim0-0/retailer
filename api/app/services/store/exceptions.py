@@ -1,0 +1,59 @@
+from uuid import UUID
+
+
+class StoreError(Exception):
+  """Base store service exception."""
+
+
+class StoreNotFoundError(StoreError):
+  def __init__(self, store_id: int):
+    self.store_id = store_id
+
+    super().__init__(f"Магазин с ID {store_id} не найден")
+
+
+class StoreInactiveError(StoreError):
+  def __init__(self, store_id: int):
+    self.store_id = store_id
+
+    super().__init__(f"Магазин с ID {store_id} закрыт")
+
+
+class ProductUnavailableError(StoreError):
+  def __init__(self, product_id: int):
+    self.product_id = product_id
+
+    super().__init__(f"Товар с ID {product_id} недоступен для этой торговой точки")
+
+
+class InsufficientBalanceError(StoreError):
+  def __init__(
+    self,
+    available: int,
+    required: int,
+  ):
+    self.available = available
+    self.required = required
+    self.missing = required - available
+
+    super().__init__("Недостаточно денег для проведения операции")
+
+
+class InsufficientCapacityError(StoreError):
+  def __init__(
+    self,
+    available: int,
+    required: int,
+  ):
+    self.available = available
+    self.required = required
+    self.missing = required - available
+
+    super().__init__("Недостаточно свободного места на складе")
+
+
+class OperationRequestConflictError(StoreError):
+  def __init__(self, request_id: UUID):
+    self.request_id = request_id
+
+    super().__init__("Идентификатор запроса уже использован для другой операции")
