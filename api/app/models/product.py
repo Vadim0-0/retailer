@@ -65,3 +65,10 @@ class Product(IdMixin, TimestampMixin, Base):
       "required_stage IN ('kiosk', 'store')",
     ),
   )
+
+  @property
+  def max_sale_price(self) -> int:
+    return min(
+      self.base_sale_price * 3,
+      2**63 - 1,
+    )
