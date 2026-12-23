@@ -2,6 +2,7 @@ from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 
 from ..services.store import (
+  FuturePeriodError,
   InsufficientBalanceError,
   InsufficientCapacityError,
   InsufficientStockError,
@@ -136,5 +137,19 @@ def register_store_exception_handlers(
         "required": exc.required,
         "missing": exc.missing,
         "minimum_balance": exc.minimum_balance,
+      },
+    )
+
+  @app.exception_handler(FuturePeriodError)
+  async def future_period_handler(
+    request: Request,
+    exc: FuturePeriodError,
+  ) -> JSONResponse:
+    return JSONResponse(
+      status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+      content={
+        "code": "FUTURE_PERIOD",
+        "detail": str(exc),
+        "current_day": exc.current_day,
       },
     )
