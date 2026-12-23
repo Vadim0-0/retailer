@@ -13,6 +13,7 @@ from .purchases import purchase_products
 from .sales import sell_products
 from .services import get_inventory, get_store
 from .withdrawals import get_withdrawal_info, withdraw_money
+from .operations import get_operations
 
 __all__ = [
   "InsufficientBalanceError",
@@ -30,4 +31,5 @@ __all__ = [
   "purchase_products",
   "sell_products",
   "withdraw_money",
+  "get_operations",
 ]
