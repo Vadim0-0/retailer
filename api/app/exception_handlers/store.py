@@ -9,6 +9,7 @@ from ..services.store import (
   ProductUnavailableError,
   StoreInactiveError,
   StoreNotFoundError,
+  WithdrawalLimitExceededError,
 )
 
 
@@ -118,5 +119,22 @@ def register_store_exception_handlers(
         "available": exc.available,
         "required": exc.required,
         "missing": exc.missing,
+      },
+    )
+
+  @app.exception_handler(WithdrawalLimitExceededError)
+  async def withdrawal_limit_exceeded_handler(
+    request: Request,
+    exc: WithdrawalLimitExceededError,
+  ) -> JSONResponse:
+    return JSONResponse(
+      status_code=status.HTTP_409_CONFLICT,
+      content={
+        "code": "WITHDRAWAL_LIMIT_EXCEEDED",
+        "detail": str(exc),
+        "available": exc.available,
+        "required": exc.required,
+        "missing": exc.missing,
+        "minimum_balance": exc.minimum_balance,
       },
     )

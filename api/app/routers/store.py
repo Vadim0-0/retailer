@@ -4,10 +4,17 @@ from fastapi import APIRouter, Query, status
 
 from ..dependencies import DB, GameId, StoreId
 from ..enums import ProductCategory
+
 from ..schemas.inventory import InventoryOut
 from ..schemas.purchase import PurchaseCreate, PurchaseOut
 from ..schemas.sale import SaleCreate, SaleOut
 from ..schemas.store import StoreOut
+from ..schemas.withdrawal import (
+  WithdrawalCreate,
+  WithdrawalInfoOut,
+  WithdrawalOut,
+)
+
 from ..services import store as store_service
 
 router = APIRouter(
@@ -156,6 +163,66 @@ async def sell_products(
 ) -> SaleOut:
   async with db.begin():
     return await store_service.sell_products(
+      db,
+      game_id,
+      store_id,
+      data,
+    )
+
+
+@router.get(
+  "/{store_id}/withdrawal",
+  response_model=WithdrawalInfoOut,
+  summary="Get withdrawal info",
+  description="Получение доступной суммы вывода и личных денег игрока.",
+  responses={
+    404: {
+      "description": "Игра или магазин не найдены",
+    },
+    409: {
+      "description": "Игра или магазин неактивны",
+    },
+  },
+)
+async def get_withdrawal_info(
+  game_id: GameId,
+  store_id: StoreId,
+  db: DB,
+) -> WithdrawalInfoOut:
+  async with db.begin():
+    return await store_service.get_withdrawal_info(
+      db,
+      game_id,
+      store_id,
+    )
+
+
+@router.post(
+  "/{store_id}/withdrawal",
+  response_model=WithdrawalOut,
+  status_code=status.HTTP_200_OK,
+  summary="Withdraw money",
+  description="Вывод части заработанных денег из кассы магазина игроку.",
+  responses={
+    404: {
+      "description": "Игра или магазин не найдены",
+    },
+    409: {
+      "description": (
+        "Превышен лимит вывода, операция запрещена "
+        "или идентификатор запроса уже использован"
+      ),
+    },
+  },
+)
+async def withdraw_money(
+  game_id: GameId,
+  store_id: StoreId,
+  data: WithdrawalCreate,
+  db: DB,
+) -> WithdrawalOut:
+  async with db.begin():
+    return await store_service.withdraw_money(
       db,
       game_id,
       store_id,
