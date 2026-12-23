@@ -78,7 +78,7 @@ class OperationItemOut(BaseModel):
   total_price: int
 
 
-class OperationOut(BaseModel):
+class OperationOut[T: OperationType = OperationType](BaseModel):
   model_config = ConfigDict(
     from_attributes=True,
   )
@@ -91,7 +91,7 @@ class OperationOut(BaseModel):
 
   game_day: int
 
-  type: OperationType
+  type: T
 
   source: OperationSource
 
@@ -104,7 +104,7 @@ class OperationOut(BaseModel):
   created_at: datetime
 
 
-class ProductOperationOut(OperationOut):
+class ProductOperationOut[T: OperationType = OperationType](OperationOut[T]):
   items: list[OperationItemOut]
 
   @computed_field
