@@ -67,6 +67,10 @@ class FinancialReportOut(BaseModel):
 
   recorded_closing_balance: int
 
+  transfers_in: int
+
+  transfers_out: int
+
   @computed_field
   @property
   def total_rent_accrued(self) -> int:
@@ -75,12 +79,7 @@ class FinancialReportOut(BaseModel):
   @computed_field
   @property
   def expenses(self) -> int:
-    return (
-      self.purchases
-      + self.rent
-      + self.delivery
-      + self.upgrades
-    )
+    return self.purchases + self.rent + self.delivery + self.upgrades
 
   @computed_field
   @property
@@ -90,7 +89,14 @@ class FinancialReportOut(BaseModel):
   @computed_field
   @property
   def closing_balance(self) -> int:
-    return self.opening_balance + self.initial_capital + self.cash_result - self.withdrawals
+    return (
+      self.opening_balance
+      + self.initial_capital
+      + self.cash_result
+      + self.transfers_in
+      - self.transfers_out
+      - self.withdrawals
+    )
 
   @computed_field
   @property
