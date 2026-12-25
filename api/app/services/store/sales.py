@@ -2,7 +2,12 @@ from sqlalchemy import func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...enums import OperationSource, OperationType
-from ...models import Inventory, Operation, OperationItem
+from ...models import (
+  Inventory,
+  Operation,
+  OperationItem,
+  Store,
+)
 from ...schemas.sale import SaleCreate, SaleOut
 from ..game import get_active_game
 from .exceptions import (
@@ -37,6 +42,61 @@ def validate_sale_products(
         available=position.quantity,
         required=item.quantity,
       )
+
+
+def apply_sale(
+  store: Store,
+  game_day: int,
+  inventory: dict[int, Inventory],
+  data: SaleCreate,
+  *,
+  source: OperationSource,
+) -> Operation:
+  validate_sale_products(
+    inventory,
+    data,
+  )
+
+  operation_items: list[OperationItem] = []
+
+  for item in data.items:
+    position = inventory[item.product_id]
+
+    operation_item = build_operation_item(
+      inventory=position,
+      quantity=item.quantity,
+      operation_type=OperationType.SALE,
+    )
+
+    position.quantity = operation_item.quantity_after
+
+    operation_items.append(
+      operation_item,
+    )
+
+  total_revenue = sum(
+    item.total_price
+    for item in operation_items
+  )
+
+  balance_before = store.balance
+
+  balance_after = balance_before + total_revenue
+
+  store.balance = balance_after
+
+  return Operation(
+    store_id=store.id,
+    request_id=data.request_id,
+    game_day=game_day,
+    type=OperationType.SALE,
+    source=source,
+    amount=total_revenue,
+    balance_before=balance_before,
+    balance_after=balance_after,
+    description="Продажа товаров",
+    items=operation_items,
+  )
 
 
 async def sell_products(
@@ -88,45 +148,13 @@ async def sell_products(
     product_ids,
   )
 
-  validate_sale_products(
-    inventory,
-    data,
-  )
-
-  total_revenue = sum(inventory[item.product_id].sale_price * item.quantity for item in data.items)
-
-  balance_before = store.balance
-  balance_after = balance_before + total_revenue
-
-  operation_items: list[OperationItem] = []
-
-  for item in data.items:
-    position = inventory[item.product_id]
-
-    operation_item = build_operation_item(
-      inventory=position,
-      quantity=item.quantity,
-      operation_type=OperationType.SALE,
-    )
-
-    operation_items.append(operation_item)
-
-    position.quantity = operation_item.quantity_after
-
-  operation = Operation(
-    store_id=store.id,
-    request_id=data.request_id,
+  operation = apply_sale(
+    store=store,
     game_day=game.current_day,
-    type=OperationType.SALE,
+    inventory=inventory,
+    data=data,
     source=source,
-    amount=total_revenue,
-    balance_before=balance_before,
-    balance_after=balance_after,
-    description="Продажа товаров",
-    items=operation_items,
   )
-
-  store.balance = balance_after
 
   game.updated_at = func.now()
 

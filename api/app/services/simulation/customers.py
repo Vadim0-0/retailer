@@ -78,6 +78,8 @@ def generate_customers(
 async def get_customer_inventory(
   db: AsyncSession,
   store: Store,
+  *,
+  for_update: bool = False,
 ) -> list[Inventory]:
   statement = (
     select(Inventory)
@@ -102,6 +104,17 @@ async def get_customer_inventory(
   if store.stage == StoreStage.KIOSK:
     statement = statement.where(
       Product.required_stage == StoreStage.KIOSK,
+    )
+
+  if for_update:
+    statement = (
+      statement
+      .with_for_update(
+        of=Inventory,
+      )
+      .execution_options(
+        populate_existing=True,
+      )
     )
 
   result = await db.scalars(statement)
