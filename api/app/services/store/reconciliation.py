@@ -10,9 +10,10 @@ from sqlalchemy import (
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...enums import OperationType
-from ...models import Game, Operation, OperationItem, Store
+from ...models import Game, Operation, OperationItem, Store, RentAccrual
 from ...schemas.finance import ReconciliationOut
 from .exceptions import StoreNotFoundError
+
 
 
 async def reconcile_store(
@@ -63,6 +64,7 @@ async def reconcile_store(
       Operation.amount,
       Operation.balance_before,
       Operation.balance_after,
+      Operation.rent_penalty_paid,
       func.lag(
         Operation.balance_after,
       )
@@ -132,10 +134,61 @@ async def reconcile_store(
     lines.c.wrong_direction.is_(True),
   )
 
+  def accrued(column):
+    return (
+      select(
+        func.coalesce(
+          func.sum(column),
+          0,
+        )
+      )
+      .where(
+        RentAccrual.store_id == store_id,
+      )
+      .scalar_subquery()
+    )
+
+  new_payment = and_(
+    op.type == OperationType.RENT,
+    op.rent_penalty_paid.is_not(None),
+  )
+
+  paid = func.coalesce(
+    func.sum(-op.amount).filter(
+      new_payment,
+    ),
+    0,
+  )
+
+  fees_paid = func.coalesce(
+    func.sum(op.rent_penalty_paid).filter(
+      new_payment,
+    ),
+    0,
+  )
+
   statement = (
     select(
       Store.id.label("store_id"),
       Store.balance.label("store_balance"),
+      Store.rent_principal.label(
+        "rent_principal",
+      ),
+
+      Store.rent_penalty.label(
+        "rent_penalty",
+      ),
+
+      (
+        accrued(RentAccrual.rent_amount)
+        - paid
+        + fees_paid
+      ).label("ledger_principal"),
+
+      (
+        accrued(RentAccrual.penalty_amount)
+        - fees_paid
+      ).label("ledger_penalty"),
       func.coalesce(
         func.sum(op.amount),
         0,
@@ -196,6 +249,8 @@ async def reconcile_store(
       Store.id,
       Store.balance,
       Store.opened_day,
+      Store.rent_principal,
+      Store.rent_penalty,
       Game.current_day,
     )
   )

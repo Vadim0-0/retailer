@@ -105,12 +105,14 @@ async def get_withdrawal_info(
   available_amount = calculate_available_withdrawal(
     balance=store.balance,
     minimum_balance=minimum_balance,
+    rent_debt=store.rent_debt,
   )
 
   return WithdrawalInfoOut(
     store_id=store.id,
     balance=store.balance,
     minimum_balance=minimum_balance,
+    rent_debt=store.rent_debt,
     available_amount=available_amount,
     store_withdrawn=store_withdrawn,
     player_withdrawn=player_withdrawn,
@@ -135,21 +137,24 @@ def validate_withdrawal_request(
 def calculate_available_withdrawal(
   balance: int,
   minimum_balance: int,
+  rent_debt: int,
 ) -> int:
   return max(
     0,
-    balance - minimum_balance,
+    balance - minimum_balance - rent_debt,
   )
 
 
 def validate_withdrawal_amount(
   balance: int,
   minimum_balance: int,
+  rent_debt: int,
   amount: int,
 ) -> None:
   available = calculate_available_withdrawal(
     balance=balance,
     minimum_balance=minimum_balance,
+    rent_debt=rent_debt,
   )
 
   if amount > available:
@@ -205,6 +210,7 @@ async def withdraw_money(
   validate_withdrawal_amount(
     balance=store.balance,
     minimum_balance=minimum_balance,
+    rent_debt=store.rent_debt,
     amount=data.amount,
   )
 

@@ -55,6 +55,10 @@ class FinancialReportOut(BaseModel):
 
   rent: int
 
+  rent_accrued: int
+
+  penalty_accrued: int
+
   delivery: int
 
   upgrades: int
@@ -65,8 +69,18 @@ class FinancialReportOut(BaseModel):
 
   @computed_field
   @property
+  def total_rent_accrued(self) -> int:
+    return self.rent_accrued + self.penalty_accrued
+
+  @computed_field
+  @property
   def expenses(self) -> int:
-    return self.purchases + self.rent + self.delivery + self.upgrades
+    return (
+      self.purchases
+      + self.rent
+      + self.delivery
+      + self.upgrades
+    )
 
   @computed_field
   @property
@@ -101,6 +115,24 @@ class ReconciliationOut(BaseModel):
 
   example_error_id: int | None
 
+  rent_principal: int
+
+  rent_penalty: int
+
+  ledger_principal: int
+
+  ledger_penalty: int
+
+  @computed_field
+  @property
+  def rent_principal_difference(self) -> int:
+    return self.rent_principal - self.ledger_principal
+
+  @computed_field
+  @property
+  def rent_penalty_difference(self) -> int:
+    return self.rent_penalty - self.ledger_penalty
+
   @computed_field
   @property
   def difference(self) -> int:
@@ -114,4 +146,6 @@ class ReconciliationOut(BaseModel):
       and self.chain_errors == 0
       and self.item_errors == 0
       and self.difference == 0
+      and self.rent_principal_difference == 0
+      and self.rent_penalty_difference == 0
     )

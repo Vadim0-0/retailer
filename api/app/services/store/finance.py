@@ -2,7 +2,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...enums import OperationType
-from ...models import Game, Operation, Store
+from ...models import Game, Operation, RentAccrual, Store
 from ...schemas.finance import (
   FinancialPeriod,
   FinancialReportOut,
@@ -46,6 +46,25 @@ async def get_financial_report(
         Operation.type == kind,
       ),
       0,
+    )
+
+
+  def accrued(column):
+    return (
+      select(
+        func.coalesce(
+          func.sum(column),
+          0,
+        )
+      )
+      .where(
+        RentAccrual.store_id == store_id,
+        RentAccrual.game_day.between(
+          start,
+          end,
+        ),
+      )
+      .scalar_subquery()
     )
 
   last_balance = (
@@ -101,6 +120,13 @@ async def get_financial_report(
       last_balance,
       0,
     ).label("recorded_closing_balance"),
+    accrued(
+      RentAccrual.rent_amount,
+    ).label("rent_accrued"),
+
+    accrued(
+      RentAccrual.penalty_amount,
+    ).label("penalty_accrued"),
   ).where(
     Operation.store_id == store_id,
     Operation.game_day.between(

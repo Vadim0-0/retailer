@@ -5,6 +5,7 @@ from pydantic import (
   BaseModel,
   ConfigDict,
   Field,
+  computed_field,
   model_validator,
 )
 
@@ -119,6 +120,19 @@ class HistoryOperationOut(OperationOut):
   description: str | None
 
   items: list[HistoryItemOut]
+
+  rent_penalty_paid: int | None
+
+  @computed_field
+  @property
+  def rent_principal_paid(self) -> int | None:
+    if (
+      self.type != OperationType.RENT
+      or self.rent_penalty_paid is None
+    ):
+      return None
+
+    return -self.amount - self.rent_penalty_paid
 
 
 class OperationHistoryOut(BaseModel):

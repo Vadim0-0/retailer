@@ -31,6 +31,11 @@ class WithdrawalInfoOut(BaseModel):
 
   minimum_balance: int
 
+  rent_debt: int = Field(
+    ge=0,
+    description="Общая задолженность по аренде",
+  )
+
   available_amount: int = Field(
     ge=0,
   )
@@ -43,3 +48,13 @@ class WithdrawalInfoOut(BaseModel):
   @property
   def can_withdraw(self) -> bool:
     return self.available_amount > 0
+
+  @computed_field
+  @property
+  def balance_after_rent(self) -> int:
+    return self.balance - self.rent_debt
+
+  @computed_field
+  @property
+  def has_rent_debt(self) -> bool:
+    return self.rent_debt > 0
