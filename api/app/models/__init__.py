@@ -12,6 +12,7 @@ from .operation import Operation
 from .operation_item import OperationItem
 from .product import Product
 from .store import Store
+from .rent_accrual import RentAccrual
 
 __all__ = [
   "AiDecision",
@@ -28,4 +29,5 @@ __all__ = [
   "OperationItem",
   "Product",
   "Store",
+  "RentAccrual",
 ]

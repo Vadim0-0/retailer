@@ -57,6 +57,10 @@ class Operation(IdMixin, CreatedAtMixin, Base):
     Text,
   )
 
+  rent_penalty_paid: Mapped[int | None] = mapped_column(
+    BigInteger,
+  )
+
   __table_args__ = (
     UniqueConstraint(
       "store_id",
@@ -111,6 +115,16 @@ class Operation(IdMixin, CreatedAtMixin, Base):
       OR balance_before = 0
       """,
       name="ck_operations_initial_balance_before",
+    ),
+    CheckConstraint(
+      """
+      rent_penalty_paid IS NULL
+      OR (
+        type = 'rent'
+        AND rent_penalty_paid BETWEEN 0 AND -amount
+      )
+      """,
+      name="ck_operation_rent_penalty_paid",
     ),
     Index(
       "ix_operations_store_day",

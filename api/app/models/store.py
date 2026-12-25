@@ -45,6 +45,24 @@ class Store(IdMixin, TimestampMixin, Base):
     default=0,
   )
 
+  rent_principal: Mapped[int] = mapped_column(
+    BigInteger,
+    default=0,
+    server_default="0",
+  )
+
+  rent_penalty: Mapped[int] = mapped_column(
+    BigInteger,
+    default=0,
+    server_default="0",
+  )
+
+  rent_penalty_bps: Mapped[int] = mapped_column(
+    Integer,
+    default=0,
+    server_default="0",
+  )
+
   opened_day: Mapped[int] = mapped_column(
     Integer,
     default=1,
@@ -61,6 +79,20 @@ class Store(IdMixin, TimestampMixin, Base):
     CheckConstraint("reputation BETWEEN 0 AND 100"),
     CheckConstraint("opened_day >= 1"),
     CheckConstraint("stage IN ('kiosk', 'store')"),
+    CheckConstraint(
+      "rent_principal >= 0",
+      name="ck_store_rent_principal",
+    ),
+
+    CheckConstraint(
+      "rent_penalty >= 0",
+      name="ck_store_rent_penalty",
+    ),
+
+    CheckConstraint(
+      "rent_penalty_bps BETWEEN 0 AND 10000",
+      name="ck_store_rent_penalty_bps",
+    ),
   )
 
   game: Mapped[Game] = relationship(
@@ -72,3 +104,7 @@ class Store(IdMixin, TimestampMixin, Base):
     back_populates="store",
     lazy="raise",
   )
+
+  @property
+  def rent_debt(self) -> int:
+    return self.rent_principal + self.rent_penalty
