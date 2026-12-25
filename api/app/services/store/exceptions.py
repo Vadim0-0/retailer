@@ -128,3 +128,17 @@ class SalePriceLimitError(StoreError):
     self.maximum = maximum
 
     super().__init__("Цена продажи превышает допустимый максимум.")
+
+
+class RentOverpaymentError(StoreError):
+  def __init__(
+    self,
+    debt: int,
+    requested: int,
+  ):
+    self.debt = debt
+    self.requested = requested
+
+    super().__init__(
+      "Сумма платежа превышает задолженность по аренде"
+    )

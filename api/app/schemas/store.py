@@ -29,6 +29,8 @@ class StoreShortOut(BaseModel):
 
   is_active: bool
 
+  rent_debt: int
+
 
 class StoreOut(StoreShortOut):
   inventory_items: list[InventoryOut]

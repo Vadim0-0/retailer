@@ -20,6 +20,8 @@ def build_first_store(
     reputation=settings.game_initial_reputation,
     capacity=settings.game_initial_capacity,
     opened_day=1,
+    daily_rent=settings.game_kiosk_daily_rent,
+    rent_penalty_bps=settings.game_kiosk_rent_penalty_bps,
     inventory_items=[
       Inventory(
         product=product,

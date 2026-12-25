@@ -36,6 +36,20 @@ class GameSettings(BaseConfig):
     description="Минимальный остаток при выводе денег в копейках",
   )
 
+  game_kiosk_daily_rent: int = Field(
+    default=20_000,
+    ge=0,
+    le=10**9,
+    description="Ежедневная аренда ларька в копейках",
+  )
+
+  game_kiosk_rent_penalty_bps: int = Field(
+    default=500,
+    ge=0,
+    le=10_000,
+    description="Ежедневная пеня за аренду в базисных пунктах",
+  )
+
   @model_validator(mode="after")
   def validate_customer_range(self):
     if self.game_min_customers > self.game_max_customers:

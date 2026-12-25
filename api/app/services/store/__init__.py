@@ -11,6 +11,7 @@ from .exceptions import (
   StoreInactiveError,
   StoreNotFoundError,
   WithdrawalLimitExceededError,
+  RentOverpaymentError,
 )
 from .finance import get_financial_report
 from .operations import get_operations
@@ -20,6 +21,11 @@ from .reconciliation import reconcile_store
 from .sales import sell_products
 from .services import get_inventory, get_store
 from .withdrawals import get_withdrawal_info, withdraw_money
+from .rent import (
+  get_rent_history,
+  get_rent_info,
+  pay_rent,
+)
 
 __all__ = [
   "FuturePeriodError",
@@ -44,4 +50,8 @@ __all__ = [
   "sell_products",
   "update_prices",
   "withdraw_money",
+  "RentOverpaymentError",
+  "get_rent_history",
+  "get_rent_info",
+  "pay_rent",
 ]
