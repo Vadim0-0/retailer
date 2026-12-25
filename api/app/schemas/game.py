@@ -1,7 +1,9 @@
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field
 
+from ..enums import StoreStage
 from .store import StoreShortOut
 
 
@@ -76,3 +78,21 @@ class GameOut(GameShortOut):
   @property
   def is_network(self) -> bool:
     return self.active_stores_count >= 2
+
+  @computed_field
+  @property
+  def business_stage(
+    self,
+  ) -> Literal["kiosk", "store", "network", "inactive"]:
+    active_stores = [store for store in self.stores if store.is_active]
+
+    if not active_stores:
+      return "inactive"
+
+    if len(active_stores) >= 2:
+      return "network"
+
+    if active_stores[0].stage == StoreStage.STORE:
+      return "store"
+
+    return "kiosk"

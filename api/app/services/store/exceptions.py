@@ -1,5 +1,6 @@
 from uuid import UUID
 
+
 class StoreError(Exception):
   """Base store service exception."""
 
@@ -139,6 +140,19 @@ class RentOverpaymentError(StoreError):
     self.debt = debt
     self.requested = requested
 
-    super().__init__(
-      "Сумма платежа превышает задолженность по аренде"
-    )
+    super().__init__("Сумма платежа превышает задолженность по аренде")
+
+
+class DevelopmentError(StoreError):
+  def __init__(
+    self,
+    detail: str,
+    *,
+    missing_sales: int | None = None,
+    missing_money: int | None = None,
+  ):
+    self.missing_sales = missing_sales
+
+    self.missing_money = missing_money
+
+    super().__init__(detail)

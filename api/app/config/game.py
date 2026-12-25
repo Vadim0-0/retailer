@@ -43,6 +43,13 @@ class GameSettings(BaseConfig):
     description="Ежедневная аренда ларька в копейках",
   )
 
+  game_store_daily_rent: int = Field(
+    default=75_000,
+    ge=0,
+    le=10**9,
+    description="Ежедневная аренда магазина в копейках",
+  )
+
   game_kiosk_rent_penalty_bps: int = Field(
     default=500,
     ge=0,
