@@ -1,6 +1,7 @@
 .PHONY: help up dev down restart logs logs-all ps build \
         migrate migration seed shell-api shell-db \
-				test test-one test-config test-down lint format config \
+				test test-one test-config test-down config \
+				lint format validate-api config \
         ollama-list ollama-pull ollama-logs \
         ollama-pull-logs ollama-ps ollama-shell
 
@@ -119,6 +120,24 @@ lint: ## Check Python code
 format: ## Format Python code
 	$(COMPOSE_DEV) exec api ruff format app tests
 
+
+validate-api: ## Validate API code, formatting and schemas
+	@echo "Checking Python code..."
+	$(COMPOSE_DEV) exec -T api ruff check app tests
+
+	@echo "Checking code formatting..."
+	$(COMPOSE_DEV) exec -T api ruff format --check app tests
+
+	@echo "Validating FastAPI and SQLAlchemy models..."
+	$(COMPOSE_DEV) exec -T api python -c \
+		"from app.main import app; from sqlalchemy.orm import configure_mappers; configure_mappers(); app.openapi()"
+
+	@echo "API validation passed."
+
+
+fix-api: ## Fix lint errors and format API code
+	$(COMPOSE_DEV) exec -T api ruff check --fix app tests
+	$(COMPOSE_DEV) exec -T api ruff format app tests
 
 # Ollama
 
