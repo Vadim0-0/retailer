@@ -8,20 +8,52 @@ from . import (
   operations,
   trade,
   withdrawals,
+  rent,
 )
 
 router = APIRouter(
   prefix="/game/{game_id}/store",
+)
+
+router.include_router(
+  details.router,
   tags=["Store"],
 )
 
-router.include_router(details.router)
-router.include_router(inventory.router)
-router.include_router(trade.router)
-router.include_router(withdrawals.router)
-router.include_router(operations.router)
-router.include_router(finance.router)
-router.include_router(customers.router)
+router.include_router(
+  inventory.router,
+  tags=["Store - Inventory"],
+)
+
+router.include_router(
+  trade.router,
+  tags=["Store - Trade"],
+)
+
+router.include_router(
+  withdrawals.router,
+  tags=["Store - Withdrawals"],
+)
+
+router.include_router(
+  operations.router,
+  tags=["Store - Operations"],
+)
+
+router.include_router(
+  finance.router,
+  tags=["Store - Finance"],
+)
+
+router.include_router(
+  customers.router,
+  tags=["Store - Customers"],
+)
+
+router.include_router(
+  rent.router,
+  tags=["Store - Rent"],
+)
 
 
 __all__ = [

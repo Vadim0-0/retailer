@@ -13,6 +13,7 @@ from ..services.store import (
   StoreInactiveError,
   StoreNotFoundError,
   WithdrawalLimitExceededError,
+  RentOverpaymentError
 )
 
 
@@ -185,5 +186,20 @@ def register_store_exception_handlers(
         "product_id": exc.product_id,
         "sale_price": exc.requested,
         "max_sale_price": exc.maximum,
+      },
+    )
+
+  @app.exception_handler(RentOverpaymentError)
+  async def rent_overpayment_handler(
+    request: Request,
+    exc: RentOverpaymentError,
+  ) -> JSONResponse:
+    return JSONResponse(
+      status_code=status.HTTP_409_CONFLICT,
+      content={
+        "code": "RENT_OVERPAYMENT",
+        "detail": str(exc),
+        "debt": exc.debt,
+        "requested": exc.requested,
       },
     )
