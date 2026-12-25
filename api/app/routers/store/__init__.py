@@ -3,12 +3,13 @@ from fastapi import APIRouter
 from . import (
   customers,
   details,
+  development,
   finance,
   inventory,
   operations,
+  rent,
   trade,
   withdrawals,
-  rent,
 )
 
 router = APIRouter(
@@ -53,6 +54,11 @@ router.include_router(
 router.include_router(
   rent.router,
   tags=["Store - Rent"],
+)
+
+router.include_router(
+  development.router,
+  tags=["Store - Development"],
 )
 
 

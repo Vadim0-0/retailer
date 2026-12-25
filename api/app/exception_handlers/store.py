@@ -2,18 +2,19 @@ from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 
 from ..services.store import (
+  DevelopmentError,
   FuturePeriodError,
   InsufficientBalanceError,
   InsufficientCapacityError,
   InsufficientStockError,
   OperationRequestConflictError,
   ProductUnavailableError,
+  RentOverpaymentError,
   SalePriceConflictError,
   SalePriceLimitError,
   StoreInactiveError,
   StoreNotFoundError,
   WithdrawalLimitExceededError,
-  RentOverpaymentError
 )
 
 
@@ -201,5 +202,20 @@ def register_store_exception_handlers(
         "detail": str(exc),
         "debt": exc.debt,
         "requested": exc.requested,
+      },
+    )
+
+  @app.exception_handler(DevelopmentError)
+  async def development_error_handler(
+    request: Request,
+    exc: DevelopmentError,
+  ) -> JSONResponse:
+    return JSONResponse(
+      status_code=status.HTTP_409_CONFLICT,
+      content={
+        "code": "DEVELOPMENT_UNAVAILABLE",
+        "detail": str(exc),
+        "missing_sales": exc.missing_sales,
+        "missing_money": exc.missing_money,
       },
     )
