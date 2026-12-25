@@ -126,10 +126,7 @@ class HistoryOperationOut(OperationOut):
   @computed_field
   @property
   def rent_principal_paid(self) -> int | None:
-    if (
-      self.type != OperationType.RENT
-      or self.rent_penalty_paid is None
-    ):
+    if self.type != OperationType.RENT or self.rent_penalty_paid is None:
       return None
 
     return -self.amount - self.rent_penalty_paid

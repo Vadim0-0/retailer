@@ -83,13 +83,9 @@ async def get_rent_history(
       RentAccrual.game_day < cursor,
     )
 
-  statement = (
-    statement
-    .order_by(
-      RentAccrual.game_day.desc(),
-    )
-    .limit(limit + 1)
-  )
+  statement = statement.order_by(
+    RentAccrual.game_day.desc(),
+  ).limit(limit + 1)
 
   result = await db.scalars(statement)
 
@@ -103,13 +99,9 @@ async def get_rent_history(
     next_cursor = visible[-1].game_day
 
   return RentHistoryOut(
-    accruals=[
-      RentAccrualOut.model_validate(row)
-      for row in visible
-    ],
+    accruals=[RentAccrualOut.model_validate(row) for row in visible],
     next_cursor=next_cursor,
   )
-
 
 
 async def pay_rent(
@@ -201,6 +193,3 @@ async def pay_rent(
   await db.flush()
 
   return RentPaymentOut.model_validate(operation)
-
-
-

@@ -7,9 +7,7 @@ def calculate_rent_penalty(
   principal: int,
   rate_bps: int,
 ) -> int:
-  return (
-    principal * rate_bps + 5_000
-  ) // 10_000
+  return (principal * rate_bps + 5_000) // 10_000
 
 
 def accrue_rent(

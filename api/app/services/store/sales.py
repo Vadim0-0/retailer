@@ -74,10 +74,7 @@ def apply_sale(
       operation_item,
     )
 
-  total_revenue = sum(
-    item.total_price
-    for item in operation_items
-  )
+  total_revenue = sum(item.total_price for item in operation_items)
 
   balance_before = store.balance
 

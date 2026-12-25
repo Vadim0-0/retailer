@@ -54,17 +54,11 @@ class RentAccrual(IdMixin, CreatedAtMixin, Base):
       "game_day",
       name="uq_rent_store_day",
     ),
-
     CheckConstraint("game_day >= 1"),
-
     CheckConstraint("rent_amount >= 0"),
-
     CheckConstraint("principal_before >= 0"),
-
     CheckConstraint("penalty_before >= 0"),
-
     CheckConstraint("penalty_amount >= 0"),
-
     CheckConstraint("rate_bps BETWEEN 0 AND 10000"),
   )
 

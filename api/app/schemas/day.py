@@ -70,66 +70,42 @@ class DayOut(BaseModel):
   @computed_field
   @property
   def total_customers(self) -> int:
-    return sum(
-      store.customers_count
-      for store in self.stores
-    )
+    return sum(store.customers_count for store in self.stores)
 
   @computed_field
   @property
   def total_simulation_sales(self) -> int:
-    return sum(
-      store.sales_count
-      for store in self.stores
-    )
+    return sum(store.sales_count for store in self.stores)
 
   @computed_field
   @property
   def total_missed_customers(self) -> int:
-    return sum(
-      store.missed_customers
-      for store in self.stores
-    )
+    return sum(store.missed_customers for store in self.stores)
 
   @computed_field
   @property
   def total_simulation_sold_quantity(self) -> int:
-    return sum(
-      store.sold_quantity
-      for store in self.stores
-    )
+    return sum(store.sold_quantity for store in self.stores)
 
   @computed_field
   @property
   def total_revenue(self) -> int:
-    return sum(
-      store.finance.revenue
-      for store in self.stores
-    )
+    return sum(store.finance.revenue for store in self.stores)
 
   @computed_field
   @property
   def total_simulation_revenue(self) -> int:
-    return sum(
-      store.simulation_revenue
-      for store in self.stores
-    )
+    return sum(store.simulation_revenue for store in self.stores)
 
   @computed_field
   @property
   def total_expenses(self) -> int:
-    return sum(
-      store.finance.expenses
-      for store in self.stores
-    )
+    return sum(store.finance.expenses for store in self.stores)
 
   @computed_field
   @property
   def total_withdrawals(self) -> int:
-    return sum(
-      store.finance.withdrawals
-      for store in self.stores
-    )
+    return sum(store.finance.withdrawals for store in self.stores)
 
   @computed_field
   @property
@@ -139,47 +115,29 @@ class DayOut(BaseModel):
   @computed_field
   @property
   def total_balance(self) -> int:
-    return sum(
-      store.balance_after_run
-      for store in self.stores
-    )
+    return sum(store.balance_after_run for store in self.stores)
 
   @computed_field
   @property
   def total_base_rent_accrued(self) -> int:
-    return sum(
-      store.rent_accrued
-      for store in self.stores
-    )
+    return sum(store.rent_accrued for store in self.stores)
 
   @computed_field
   @property
   def total_rent_accrued(self) -> int:
-    return (
-      self.total_base_rent_accrued
-      + self.total_penalty_accrued
-    )
+    return self.total_base_rent_accrued + self.total_penalty_accrued
 
   @computed_field
   @property
   def total_penalty_accrued(self) -> int:
-    return sum(
-      store.penalty_accrued
-      for store in self.stores
-    )
+    return sum(store.penalty_accrued for store in self.stores)
 
   @computed_field
   @property
   def total_rent_paid(self) -> int:
-    return sum(
-      store.rent_paid
-      for store in self.stores
-    )
+    return sum(store.rent_paid for store in self.stores)
 
   @computed_field
   @property
   def total_rent_debt(self) -> int:
-    return sum(
-      store.rent_debt_after
-      for store in self.stores
-    )
+    return sum(store.rent_debt_after for store in self.stores)

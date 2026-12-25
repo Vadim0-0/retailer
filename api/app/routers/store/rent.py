@@ -18,10 +18,7 @@ router = APIRouter()
   "/{store_id}/rent",
   response_model=RentInfoOut,
   summary="Get rent info",
-  description=(
-    "Получение стоимости аренды, задолженности, "
-    "пени и доступной суммы погашения."
-  ),
+  description=("Получение стоимости аренды, задолженности, пени и доступной суммы погашения."),
   responses={
     404: {
       "description": "Магазин не найден",
@@ -54,10 +51,7 @@ async def get_rent_info(
       "description": "Игра или магазин не найдены",
     },
     409: {
-      "description": (
-        "Недостаточно денег, превышена задолженность "
-        "или операция запрещена"
-      ),
+      "description": ("Недостаточно денег, превышена задолженность или операция запрещена"),
     },
   },
 )
@@ -113,5 +107,3 @@ async def get_rent_history(
     limit=limit,
     cursor=cursor,
   )
-
-

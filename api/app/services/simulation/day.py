@@ -22,6 +22,7 @@ from .customers import (
 from .exceptions import DayConflictError
 from .rent import accrue_rent
 
+
 async def run_store_day(
   db: AsyncSession,
   game: Game,
@@ -46,10 +47,7 @@ async def run_store_day(
   if last_balance != store.balance:
     raise DayConflictError(
       current_day=day,
-      detail=(
-        f"Входящий баланс магазина {store.id} "
-        "расходится с последней операцией"
-      ),
+      detail=(f"Входящий баланс магазина {store.id} расходится с последней операцией"),
     )
 
   positions = await get_customer_inventory(
@@ -58,10 +56,7 @@ async def run_store_day(
     for_update=True,
   )
 
-  inventory = {
-    position.product_id: position
-    for position in positions
-  }
+  inventory = {position.product_id: position for position in positions}
 
   preview = generate_customers(
     game=game,
@@ -94,10 +89,7 @@ async def run_store_day(
 
     sales_count += 1
 
-    sold_quantity += sum(
-      item.quantity
-      for item in operation.items
-    )
+    sold_quantity += sum(item.quantity for item in operation.items)
 
     revenue += operation.amount
 
@@ -119,16 +111,10 @@ async def run_store_day(
     ),
   )
 
-  if (
-    report.difference != 0
-    or report.closing_balance != store.balance
-  ):
+  if report.difference != 0 or report.closing_balance != store.balance:
     raise DayConflictError(
       current_day=day,
-      detail=(
-        f"Баланс магазина {store.id} "
-        "расходится с журналом операций"
-      ),
+      detail=(f"Баланс магазина {store.id} расходится с журналом операций"),
     )
 
   return StoreDayOut(
@@ -166,10 +152,7 @@ async def run_day(
   if data.expected_day != day:
     raise DayConflictError(
       current_day=day,
-      detail=(
-        "Номер игрового дня изменился. "
-        "Обновите состояние игры."
-      ),
+      detail=("Номер игрового дня изменился. Обновите состояние игры."),
     )
 
   statement = (
@@ -223,5 +206,3 @@ async def run_day(
     current_day=game.current_day,
     stores=store_results,
   )
-
-

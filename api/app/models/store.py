@@ -83,12 +83,10 @@ class Store(IdMixin, TimestampMixin, Base):
       "rent_principal >= 0",
       name="ck_store_rent_principal",
     ),
-
     CheckConstraint(
       "rent_penalty >= 0",
       name="ck_store_rent_penalty",
     ),
-
     CheckConstraint(
       "rent_penalty_bps BETWEEN 0 AND 10000",
       name="ck_store_rent_penalty_bps",

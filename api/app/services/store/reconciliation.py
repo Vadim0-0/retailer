@@ -10,10 +10,9 @@ from sqlalchemy import (
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...enums import OperationType
-from ...models import Game, Operation, OperationItem, Store, RentAccrual
+from ...models import Game, Operation, OperationItem, RentAccrual, Store
 from ...schemas.finance import ReconciliationOut
 from .exceptions import StoreNotFoundError
-
 
 
 async def reconcile_store(
@@ -174,21 +173,11 @@ async def reconcile_store(
       Store.rent_principal.label(
         "rent_principal",
       ),
-
       Store.rent_penalty.label(
         "rent_penalty",
       ),
-
-      (
-        accrued(RentAccrual.rent_amount)
-        - paid
-        + fees_paid
-      ).label("ledger_principal"),
-
-      (
-        accrued(RentAccrual.penalty_amount)
-        - fees_paid
-      ).label("ledger_penalty"),
+      (accrued(RentAccrual.rent_amount) - paid + fees_paid).label("ledger_principal"),
+      (accrued(RentAccrual.penalty_amount) - fees_paid).label("ledger_penalty"),
       func.coalesce(
         func.sum(op.amount),
         0,

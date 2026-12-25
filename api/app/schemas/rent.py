@@ -70,20 +70,15 @@ class RentInfoOut(BaseModel):
       self.rent_debt,
     )
 
-
   @computed_field
   @property
   def can_pay(self) -> bool:
     return self.available_payment > 0
 
-
   @computed_field
   @property
   def can_pay_full(self) -> bool:
-    return (
-      self.rent_debt > 0
-      and self.available_payment == self.rent_debt
-    )
+    return self.rent_debt > 0 and self.available_payment == self.rent_debt
 
 
 class RentAccrualOut(BaseModel):

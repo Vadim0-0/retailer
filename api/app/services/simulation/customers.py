@@ -107,14 +107,10 @@ async def get_customer_inventory(
     )
 
   if for_update:
-    statement = (
-      statement
-      .with_for_update(
-        of=Inventory,
-      )
-      .execution_options(
-        populate_existing=True,
-      )
+    statement = statement.with_for_update(
+      of=Inventory,
+    ).execution_options(
+      populate_existing=True,
     )
 
   result = await db.scalars(statement)
