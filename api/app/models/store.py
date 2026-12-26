@@ -36,6 +36,13 @@ class Store(IdMixin, TimestampMixin, Base):
 
   balance: Mapped[int] = mapped_column(BigInteger)
 
+  automation_minimum_balance: Mapped[int] = mapped_column(
+    BigInteger,
+    default=0,
+    server_default="0",
+    nullable=False,
+  )
+
   reputation: Mapped[int] = mapped_column(SmallInteger)
 
   capacity: Mapped[int] = mapped_column(Integer)
@@ -74,6 +81,10 @@ class Store(IdMixin, TimestampMixin, Base):
 
   __table_args__ = (
     CheckConstraint("balance >= 0"),
+    CheckConstraint(
+      "automation_minimum_balance >= 0",
+      name="ck_stores_automation_minimum_balance",
+    ),
     CheckConstraint("capacity > 0"),
     CheckConstraint("daily_rent >= 0"),
     CheckConstraint("reputation BETWEEN 0 AND 100"),

@@ -6,6 +6,7 @@ from sqlalchemy import (
   Integer,
   String,
   Text,
+  UniqueConstraint,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -53,6 +54,11 @@ class AutomationLog(IdMixin, CreatedAtMixin, Base):
       OR
       (status IN ('skipped', 'failed') AND operation_id IS NULL)
       """,
+    ),
+    UniqueConstraint(
+      "rule_id",
+      "game_day",
+      name="uq_automation_logs_rule_day",
     ),
   )
 

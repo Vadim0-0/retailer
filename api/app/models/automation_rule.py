@@ -1,7 +1,6 @@
 from typing import TYPE_CHECKING
 
 from sqlalchemy import (
-  BigInteger,
   CheckConstraint,
   ForeignKey,
   Integer,
@@ -34,13 +33,8 @@ class AutomationRule(IdMixin, TimestampMixin, Base):
     default=15,
   )
 
-  minimum_balance: Mapped[int] = mapped_column(
-    BigInteger,
-    default=0,
-  )
-
   is_enabled: Mapped[bool] = mapped_column(
-    default=True,
+    default=False,
   )
 
   last_triggered_day: Mapped[int | None] = mapped_column(
@@ -53,10 +47,6 @@ class AutomationRule(IdMixin, TimestampMixin, Base):
     CheckConstraint("order_quantity > 0"),
     CheckConstraint(
       "last_triggered_day IS NULL OR last_triggered_day >= 1",
-    ),
-    CheckConstraint(
-      "minimum_balance >= 0",
-      name="ck_automation_rules_minimum_balance",
     ),
   )
 
