@@ -47,6 +47,74 @@ def validate_purchase_products(
       )
 
 
+def apply_purchase(
+  store: Store,
+  game_day: int,
+  inventory: dict[int, Inventory],
+  data: PurchaseCreate,
+  *,
+  source: OperationSource,
+  free_capacity: int,
+  reserve: int = 0,
+) -> Operation:
+  validate_purchase_products(
+    store,
+    inventory,
+    data,
+  )
+
+  total_quantity = sum(item.quantity for item in data.items)
+
+  total_cost = sum(inventory[item.product_id].purchase_price * item.quantity for item in data.items)
+
+  validate_capacity(
+    available=free_capacity,
+    required=total_quantity,
+  )
+
+  validate_balance(
+    available=max(
+      0,
+      store.balance - reserve,
+    ),
+    required=total_cost,
+  )
+
+  operation_items: list[OperationItem] = []
+
+  for item in data.items:
+    position = inventory[item.product_id]
+
+    operation_item = build_operation_item(
+      inventory=position,
+      quantity=item.quantity,
+      operation_type=OperationType.PURCHASE,
+    )
+
+    position.quantity = operation_item.quantity_after
+
+    operation_items.append(
+      operation_item,
+    )
+
+  balance_before = store.balance
+
+  store.balance -= total_cost
+
+  return Operation(
+    store_id=store.id,
+    request_id=data.request_id,
+    game_day=game_day,
+    type=OperationType.PURCHASE,
+    source=source,
+    amount=-total_cost,
+    balance_before=balance_before,
+    balance_after=store.balance,
+    description="Закупка товаров",
+    items=operation_items,
+  )
+
+
 async def purchase_products(
   db: AsyncSession,
   game_id: int,
@@ -96,65 +164,19 @@ async def purchase_products(
     product_ids,
   )
 
-  validate_purchase_products(
-    store,
-    inventory,
-    data,
-  )
-
-  total_quantity = sum(item.quantity for item in data.items)
-
-  total_cost = sum(inventory[item.product_id].purchase_price * item.quantity for item in data.items)
-
   used_capacity = await get_used_capacity(
     db,
     store.id,
   )
 
-  free_capacity = store.capacity - used_capacity
-
-  validate_capacity(
-    available=free_capacity,
-    required=total_quantity,
-  )
-
-  validate_balance(
-    available=store.balance,
-    required=total_cost,
-  )
-
-  balance_before = store.balance
-  balance_after = balance_before - total_cost
-
-  operation_items: list[OperationItem] = []
-
-  for item in data.items:
-    position = inventory[item.product_id]
-
-    operation_item = build_operation_item(
-      inventory=position,
-      quantity=item.quantity,
-      operation_type=OperationType.PURCHASE,
-    )
-
-    operation_items.append(operation_item)
-
-    position.quantity = operation_item.quantity_after
-
-  operation = Operation(
-    store_id=store.id,
-    request_id=data.request_id,
+  operation = apply_purchase(
+    store=store,
     game_day=game.current_day,
-    type=OperationType.PURCHASE,
+    inventory=inventory,
+    data=data,
     source=source,
-    amount=-total_cost,
-    balance_before=balance_before,
-    balance_after=balance_after,
-    description="Закупка товаров",
-    items=operation_items,
+    free_capacity=store.capacity - used_capacity,
   )
-
-  store.balance = balance_after
 
   game.updated_at = func.now()
 
