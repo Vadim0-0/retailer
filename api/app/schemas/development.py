@@ -125,6 +125,11 @@ class DevelopmentInfo(BaseModel):
   def balance_after(self) -> int:
     return self.balance - self.total_cost
 
+  @computed_field
+  @property
+  def unlocks_automation(self) -> bool:
+    return self.action == "upgrade"
+
 
 class DevelopmentOut(BaseModel):
   operation_id: int

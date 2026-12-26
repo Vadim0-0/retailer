@@ -156,3 +156,7 @@ class DevelopmentError(StoreError):
     self.missing_money = missing_money
 
     super().__init__(detail)
+
+
+class AutomationError(StoreError):
+  """Ошибка настройки автоматической закупки."""

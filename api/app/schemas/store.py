@@ -31,6 +31,11 @@ class StoreShortOut(BaseModel):
 
   rent_debt: int
 
+  @computed_field
+  @property
+  def automation_unlocked(self) -> bool:
+    return self.stage == StoreStage.STORE
+
 
 class StoreOut(StoreShortOut):
   inventory_items: list[InventoryOut]
