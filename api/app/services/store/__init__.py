@@ -32,6 +32,7 @@ from .rent import (
 )
 from .sales import sell_products
 from .services import get_inventory, get_store
+from .statistics import get_statistics
 from .upgrades import (
   develop_store,
   get_development,
@@ -63,6 +64,7 @@ __all__ = [
   "get_operations",
   "get_rent_history",
   "get_rent_info",
+  "get_statistics",
   "get_store",
   "get_withdrawal_info",
   "pay_rent",
