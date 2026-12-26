@@ -9,6 +9,7 @@ from . import (
   inventory,
   operations,
   rent,
+  statistics,
   trade,
   withdrawals,
 )
@@ -65,6 +66,11 @@ router.include_router(
 router.include_router(
   automation.router,
   tags=["Store - Automation"],
+)
+
+router.include_router(
+  statistics.router,
+  tags=["Store - Statistics"],
 )
 
 
