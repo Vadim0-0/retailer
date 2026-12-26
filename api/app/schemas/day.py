@@ -5,6 +5,7 @@ from pydantic import (
   computed_field,
 )
 
+from .automation import LogOut
 from .finance import FinancialReportOut
 
 
@@ -51,6 +52,27 @@ class StoreDayOut(BaseModel):
   balance_after_run: int
 
   finance: FinancialReportOut
+
+  automation_logs: list[LogOut] = Field(
+    default_factory=list,
+  )
+
+  @computed_field
+  @property
+  def automation_success_count(self) -> int:
+    return sum(log.status == "success" for log in self.automation_logs)
+
+  @computed_field
+  @property
+  def automation_skipped_count(self) -> int:
+    return sum(log.status == "skipped" for log in self.automation_logs)
+
+  @computed_field
+  @property
+  def automation_expenses(self) -> int:
+    return sum(
+      log.snapshot.get("spent", 0) for log in self.automation_logs if log.status == "success"
+    )
 
 
 class DayOut(BaseModel):
@@ -141,3 +163,18 @@ class DayOut(BaseModel):
   @property
   def total_rent_debt(self) -> int:
     return sum(store.rent_debt_after for store in self.stores)
+
+  @computed_field
+  @property
+  def total_auto_purchases(self) -> int:
+    return sum(store.automation_success_count for store in self.stores)
+
+  @computed_field
+  @property
+  def total_automation_expenses(self) -> int:
+    return sum(store.automation_expenses for store in self.stores)
+
+  @computed_field
+  @property
+  def total_skipped_auto_purchases(self) -> int:
+    return sum(store.automation_skipped_count for store in self.stores)

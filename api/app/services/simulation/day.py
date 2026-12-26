@@ -5,6 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...enums import OperationSource
 from ...models import Game, Operation, Store
+from ...schemas.automation import LogOut
 from ...schemas.day import (
   DayOut,
   RunDayIn,
@@ -14,6 +15,7 @@ from ...schemas.finance import FinancialPeriod
 from ..game import get_active_game
 from ..store.finance import get_financial_report
 from ..store.sales import apply_sale
+from .automation import run_auto_purchases
 from .baskets import build_sale_request
 from .customers import (
   generate_customers,
@@ -101,6 +103,12 @@ async def run_store_day(
 
   await db.flush()
 
+  automation_logs = await run_auto_purchases(
+    db=db,
+    store=store,
+    day=day,
+  )
+
   report = await get_financial_report(
     db=db,
     game_id=game.id,
@@ -133,6 +141,7 @@ async def run_store_day(
     balance_before_run=balance_before_run,
     balance_after_run=store.balance,
     finance=report,
+    automation_logs=[LogOut.model_validate(log) for log in automation_logs],
   )
 
 
