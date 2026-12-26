@@ -36,7 +36,7 @@ async def test_create_game(
 
   assert created_game["available_balance"] == settings.game_starting_balance
   assert created_game["total_capacity"] == settings.game_initial_capacity
-  assert created_game["total_daily_rent"] == 0
+  assert created_game["total_daily_rent"] == settings.game_kiosk_daily_rent
 
 
 async def test_create_first_store(
@@ -55,7 +55,7 @@ async def test_create_first_store(
   assert store["capacity"] == settings.game_initial_capacity
   assert store["reputation"] == settings.game_initial_reputation
 
-  assert store["daily_rent"] == 0
+  assert store["daily_rent"] == settings.game_kiosk_daily_rent
   assert store["opened_day"] == 1
   assert store["is_active"] is True
 
