@@ -2,6 +2,7 @@ from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 
 from ..services.store import (
+  AutomationError,
   DevelopmentError,
   FuturePeriodError,
   InsufficientBalanceError,
@@ -217,5 +218,18 @@ def register_store_exception_handlers(
         "detail": str(exc),
         "missing_sales": exc.missing_sales,
         "missing_money": exc.missing_money,
+      },
+    )
+
+  @app.exception_handler(AutomationError)
+  async def automation_error_handler(
+    request: Request,
+    exc: AutomationError,
+  ) -> JSONResponse:
+    return JSONResponse(
+      status_code=status.HTTP_409_CONFLICT,
+      content={
+        "code": "AUTOMATION_UNAVAILABLE",
+        "detail": str(exc),
       },
     )

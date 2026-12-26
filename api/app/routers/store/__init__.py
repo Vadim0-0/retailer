@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from . import (
+  automation,
   customers,
   details,
   development,
@@ -59,6 +60,11 @@ router.include_router(
 router.include_router(
   development.router,
   tags=["Store - Development"],
+)
+
+router.include_router(
+  automation.router,
+  tags=["Store - Automation"],
 )
 
 
