@@ -23,6 +23,7 @@ from .customers import (
 )
 from .exceptions import DayConflictError
 from .rent import accrue_rent
+from .statistics import save_day_statistics
 
 
 async def run_store_day(
@@ -124,6 +125,12 @@ async def run_store_day(
       current_day=day,
       detail=(f"Баланс магазина {store.id} расходится с журналом операций"),
     )
+
+  await save_day_statistics(
+    db=db,
+    report=report,
+    preview=preview,
+  )
 
   return StoreDayOut(
     store_id=store.id,
